@@ -204,6 +204,7 @@ def build(ctx, svc) -> list[Action]:
         Action("1280px", work=job("", lambda s: resize(s, max_side=1280)), title="Uzun kenar 1280 px"),
         Action("800px", work=job("", lambda s: resize(s, max_side=800)), title="Uzun kenar 800 px"),
         Action("512px", work=job("", lambda s: resize(s, max_side=512)), title="Uzun kenar 512 px"),
+        Action("Özel…", "📏", instant=lambda: svc.open_image_editor(files)),
     ]
 
     comp = [
@@ -214,6 +215,7 @@ def build(ctx, svc) -> list[Action]:
     ]
 
     edit = [
+        Action("Kırp /\nBoyut…", "✂️", instant=lambda: svc.open_image_editor(files)),
         Action("Sağa 90°", "↻", work=job("", lambda s: rotate(s, -90)), title="Sağa döndür"),
         Action("Sola 90°", "↺", work=job("", lambda s: rotate(s, 90)), title="Sola döndür"),
         Action("180°", "⟲", work=job("", lambda s: rotate(s, 180)), title="180° döndür"),
@@ -227,7 +229,7 @@ def build(ctx, svc) -> list[Action]:
         Action("Dönüştür", "🔄", children=conv, hint="Format seç"),
         Action("Boyutlandır", "📐", children=sizes, hint="Yeni boyut"),
         Action("Sıkıştır", "🗜️", children=comp, hint="Dosya boyutunu küçült"),
-        Action("Düzenle", "✏️", children=edit, hint="Döndür / çevir"),
+        Action("Düzenle", "✏️", children=edit, hint="Kırp, döndür, çevir"),
         Action("Bilgileri sil", "🧹", work=job("", strip_metadata), title="EXIF/konum bilgisini temizle",
                hint="EXIF ve konum verisini temizler"),
         Action(pdf_label, "📄", work=lambda j: to_pdf(files, j), title=pdf_label),

@@ -10,7 +10,7 @@ Windows'ta arka planda çalışır. Bir dosya seçip ya da bir link kopyalayıp 
 
 | Ne seçili / kopyalı | Menü |
 |---|---|
-| Resim (PNG, JPG, WEBP, HEIC, AVIF…) | Dönüştür, boyutlandır, sıkıştır, döndür/çevir, siyah-beyaz, EXIF temizle, PDF yap |
+| Resim (PNG, JPG, WEBP, HEIC, AVIF…) | Dönüştür, **kırp / özel boyut** (fareyle kırpma penceresi, oran kilidi, toplu uygulama), boyutlandır, sıkıştır, döndür/çevir, siyah-beyaz, EXIF temizle, PDF yap |
 | Ses (MP3, WAV, FLAC, M4A…) | Dönüştür (MP3 320/192/128, WAV, FLAC, M4A, OGG, OPUS, AAC), ses seviyesi eşitle, zil sesi, hızlandır/yavaşlat |
 | Video (MP4, MKV, MOV, WEBM…) | Dönüştür (mümkünse yeniden kodlamadan), sesi çıkar, GIF yap, sıkıştır (1080p/720p/480p), kare al, sesi kaldır |
 | PDF | Birleştir, resme çevir, sayfalara ayır, sıkıştır, metni çıkar |

@@ -230,6 +230,24 @@ class FirildakApp(QObject):
     def submit(self, title: str, work) -> None:
         self.jobs.submit(title, work)
 
+    def open_image_editor(self, files: list[Path]) -> None:
+        from .ui.image_editor import ImageEditor
+
+        try:
+            dlg = ImageEditor(files, self.submit)
+        except Exception as e:  # noqa: BLE001 - açılamayan/bozuk resim
+            log.exception("Resim açılamadı")
+            self.notify("Resim açılamadı", str(e)[:200])
+            return
+        self._qr.append(dlg)  # açık pencereleri canlı tut
+        dlg.destroyed.connect(lambda *_: self._qr.remove(dlg) if dlg in self._qr else None)
+        dlg.show()
+        dlg.raise_()
+        dlg.activateWindow()
+        from .winutil import force_foreground
+
+        force_foreground(int(dlg.winId()))
+
     def save_clipboard_image(self, fmt: str) -> None:
         img: QImage = QApplication.clipboard().image()
         if img.isNull():
