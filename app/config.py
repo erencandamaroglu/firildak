@@ -34,6 +34,9 @@ DEFAULTS: dict = {
     "jpg_quality": 90,
     "open_folder_after_download": False,
     "recent_jobs": [],
+    "destinations": [],  # [{"name": ..., "path": ...}] Gönder menüsündeki kısayol klasörler
+    "send_default": "move",  # tıklama: move | copy (Ctrl+tıklama diğeri)
+    "last_browse_dir": "",
 }
 
 

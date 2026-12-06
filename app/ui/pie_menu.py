@@ -125,7 +125,13 @@ class PieMenu(QWidget):
             self.hide()
             self.dismissed.emit()
 
+    @staticmethod
+    def _ctrl_down() -> bool:
+        return bool(QGuiApplication.queryKeyboardModifiers() & Qt.KeyboardModifier.ControlModifier)
+
     def _choose(self, action: Action) -> None:
+        if action.ctrl is not None and self._ctrl_down():
+            action = action.ctrl  # Ctrl+tıklama: alternatif işlem (örn. taşı yerine kopyala)
         self.hide()
         QTimer.singleShot(0, lambda: self.selected.emit(action))
 
@@ -225,10 +231,16 @@ class PieMenu(QWidget):
             if 0 <= idx < len(children):
                 self._choose(children[idx])
 
+    def keyReleaseEvent(self, e: QKeyEvent) -> None:
+        if int(e.key()) == Qt.Key.Key_Control.value:
+            self.update()  # ortadaki açıklamayı güncelle
+
     def keyPressEvent(self, e: QKeyEvent) -> None:
         K = Qt.Key
         key = int(e.key())
-        if key == K.Key_Escape.value:
+        if key == K.Key_Control.value:
+            self.update()
+        elif key == K.Key_Escape.value:
             self.dismiss()
         elif key in (K.Key_Backspace.value, K.Key_Left.value):
             if self.expanded is not None:
@@ -355,8 +367,16 @@ class PieMenu(QWidget):
         hint = ""
         if self.hover:
             kind, idx = self.hover
+            act: Action | None = None
             if kind == "r1" and 0 <= idx < len(self.items):
-                hint = self.items[idx].hint
+                act = self.items[idx]
+            elif kind == "r2":
+                _s, _c, children = self._child_layout()
+                act = children[idx] if 0 <= idx < len(children) else None
+            if act is not None:
+                hint = act.hint
+                if act.ctrl is not None and self._ctrl_down():
+                    hint = (act.ctrl.hint or act.hint).split("\n")[0] + "\n(Ctrl)"
         p.setPen(t.text)
         p.setFont(self.title_font)
         rect = QRectF(-R0 + 6, -R0 + 6, 2 * R0 - 12, 2 * R0 - 12)

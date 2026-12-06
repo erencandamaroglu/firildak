@@ -28,6 +28,7 @@ class Action:
     instant: Callable[[], Any] | None = None  # UI thread'inde hemen çalışır
     title: str = ""  # iş listesinde görünen ad
     hint: str = ""  # menü ortasında gösterilen açıklama
+    ctrl: "Action | None" = None  # Ctrl basılıyken tıklanınca bunun yerine çalışır
 
 
 class Services(Protocol):
@@ -38,6 +39,8 @@ class Services(Protocol):
     def show_jobs(self) -> None: ...
     def download_dir(self) -> Path: ...
     def save_clipboard_image(self, fmt: str) -> None: ...
+    def pick_folder(self, title: str) -> Path | None: ...
+    def submit(self, title: str, work: Callable[["Job"], Any]) -> None: ...
 
 
 def category(files: list[Path]) -> str:
@@ -72,23 +75,14 @@ def describe(ctx: "Context") -> str:
 
 
 def build_menu(ctx: "Context", svc: Services) -> list[Action]:
-    from . import audio, download, files, general, image, pdf, text, video
+    from . import download, general, send, text
 
     if ctx.kind == "files":
-        cat = category(ctx.files)
-        items: list[Action] = []
-        if cat == "image":
-            items = image.build(ctx, svc)
-        elif cat == "audio":
-            items = audio.build(ctx, svc)
-        elif cat == "video":
-            items = video.build(ctx, svc)
-        elif cat == "pdf":
-            items = pdf.build(ctx, svc)
-        group = files.build_group(ctx, svc)
-        if not items:  # klasör, zip, karışık: genel işlemleri doğrudan göster
-            return group.children
-        items.append(group)
+        items = _file_menu(ctx, svc)
+        pin = send.pin_action(ctx, svc)  # tek klasör seçiliyse "Hedef yap"
+        if pin:
+            items.append(pin)
+        items.append(send.build_group(ctx, svc))
         return items
     if ctx.kind == "url":
         return download.build(ctx, svc)
@@ -97,3 +91,16 @@ def build_menu(ctx: "Context", svc: Services) -> list[Action]:
     if ctx.kind == "image_clip":
         return text.build_image_clip(ctx, svc) + general.build(ctx, svc)
     return general.build(ctx, svc)
+
+
+def _file_menu(ctx: "Context", svc: Services) -> list[Action]:
+    from . import audio, files, image, pdf, video
+
+    builders = {"image": image.build, "audio": audio.build, "video": video.build, "pdf": pdf.build}
+    build = builders.get(category(ctx.files))
+    items: list[Action] = build(ctx, svc) if build else []
+    group = files.build_group(ctx, svc)
+    if not items:  # klasör, zip, karışık: genel işlemleri doğrudan göster
+        return list(group.children)
+    items.append(group)
+    return items

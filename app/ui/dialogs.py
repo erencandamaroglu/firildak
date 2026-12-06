@@ -8,8 +8,9 @@ from pathlib import Path
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
-                             QFormLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton,
-                             QSpinBox, QVBoxLayout, QWidget)
+                             QFormLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+                             QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSpinBox, QVBoxLayout,
+                             QWidget)
 
 from .. import APP_TITLE, VERSION
 from ..config import config, is_autostart_enabled, set_autostart
@@ -143,6 +144,8 @@ class SettingsDialog(QDialog):
         self.open_after.setChecked(bool(config.get("open_folder_after_download")))
         form.addRow("", self.open_after)
 
+        dest_box = self._build_destinations()
+
         btns = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         btns.button(QDialogButtonBox.StandardButton.Save).setText("Kaydet")
         btns.button(QDialogButtonBox.StandardButton.Cancel).setText("Vazgeç")
@@ -151,11 +154,90 @@ class SettingsDialog(QDialog):
 
         lay = QVBoxLayout(self)
         lay.addLayout(form)
+        lay.addWidget(dest_box)
         info = QLabel(f"{APP_TITLE} {VERSION} · Dosya seçip ya da link kopyalayıp sol Alt'a bir kez basın.")
         info.setStyleSheet("color: gray;")
         info.setWordWrap(True)
         lay.addWidget(info)
         lay.addWidget(btns)
+
+    # ------------------------------------------------------------ Gönder hedefleri
+    def _build_destinations(self) -> QGroupBox:
+        box = QGroupBox("Gönder hedefleri (toplu seçip Alt → Gönder)")
+        v = QVBoxLayout(box)
+        self.send_mode = QComboBox()
+        self.send_mode.addItem("Tıklayınca taşı, Ctrl+tıklayınca kopyala", "move")
+        self.send_mode.addItem("Tıklayınca kopyala, Ctrl+tıklayınca taşı", "copy")
+        self.send_mode.setCurrentIndex(max(0, self.send_mode.findData(config.get("send_default", "move"))))
+        v.addWidget(self.send_mode)
+
+        self.dest_list = QListWidget()
+        self.dest_list.setMinimumHeight(120)
+        self.dest_list.itemDoubleClicked.connect(lambda _i: self._dest_rename())
+        for d in config.get("destinations") or []:
+            self._dest_item(d.get("name", ""), d.get("path", ""))
+        v.addWidget(self.dest_list)
+
+        row = QHBoxLayout()
+        for text, fn in (("Ekle…", self._dest_add), ("Yeniden adlandır", self._dest_rename),
+                         ("Sil", self._dest_remove), ("▲", lambda: self._dest_move(-1)),
+                         ("▼", lambda: self._dest_move(1))):
+            b = QPushButton(text)
+            b.clicked.connect(fn)
+            row.addWidget(b)
+        row.addStretch(1)
+        v.addLayout(row)
+        tip = QLabel("İpucu: Gezgin'de bir klasör seçip Alt → \"Hedef yap\" ile de ekleyebilirsiniz.")
+        tip.setStyleSheet("color: gray;")
+        tip.setWordWrap(True)
+        v.addWidget(tip)
+        return box
+
+    def _dest_item(self, name: str, path: str) -> None:
+        exists = Path(path).is_dir()
+        item = QListWidgetItem(f"{name}    —    {path}" + ("" if exists else "   (bulunamadı)"))
+        item.setData(Qt.ItemDataRole.UserRole, {"name": name, "path": path})
+        item.setToolTip(path)
+        self.dest_list.addItem(item)
+
+    def _dest_add(self) -> None:
+        d = QFileDialog.getExistingDirectory(self, "Hedef klasör", str(Path.home()))
+        if not d:
+            return
+        d = str(Path(d))
+        if any(self.dest_list.item(i).data(Qt.ItemDataRole.UserRole)["path"].lower() == d.lower()
+               for i in range(self.dest_list.count())):
+            QMessageBox.information(self, "Hedef", "Bu klasör zaten listede.")
+            return
+        self._dest_item(Path(d).name or d, d)
+        self.dest_list.setCurrentRow(self.dest_list.count() - 1)
+
+    def _dest_rename(self) -> None:
+        item = self.dest_list.currentItem()
+        if not item:
+            return
+        data = item.data(Qt.ItemDataRole.UserRole)
+        name, ok = QInputDialog.getText(self, "Yeniden adlandır", "Menüde görünecek ad:", text=data["name"])
+        if ok and name.strip():
+            row = self.dest_list.row(item)
+            self.dest_list.takeItem(row)
+            self._dest_item(name.strip(), data["path"])
+            self.dest_list.insertItem(row, self.dest_list.takeItem(self.dest_list.count() - 1))
+            self.dest_list.setCurrentRow(row)
+
+    def _dest_remove(self) -> None:
+        row = self.dest_list.currentRow()
+        if row >= 0:
+            self.dest_list.takeItem(row)
+
+    def _dest_move(self, delta: int) -> None:
+        row = self.dest_list.currentRow()
+        new = row + delta
+        if row < 0 or not 0 <= new < self.dest_list.count():
+            return
+        item = self.dest_list.takeItem(row)
+        self.dest_list.insertItem(new, item)
+        self.dest_list.setCurrentRow(new)
 
     @staticmethod
     def _row(*widgets) -> QWidget:
@@ -187,6 +269,9 @@ class SettingsDialog(QDialog):
             "jpg_quality": self.jpg_q.value(),
             "theme": self.theme.currentData(),
             "open_folder_after_download": self.open_after.isChecked(),
+            "send_default": self.send_mode.currentData(),
+            "destinations": [self.dest_list.item(i).data(Qt.ItemDataRole.UserRole)
+                             for i in range(self.dest_list.count())],
         })
         config.save()
         try:

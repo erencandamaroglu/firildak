@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PyQt6.QtCore import QObject, QPoint, Qt, pyqtSignal
 from PyQt6.QtGui import QAction, QCursor, QImage
-from PyQt6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
+from PyQt6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon
 
 from . import APP_TITLE
 from .actions.registry import Action, build_menu, describe
@@ -169,7 +169,7 @@ class FirildakApp(QObject):
             if r and r.paths:
                 self._last_output = r.paths[0]
                 names = "\n".join(p.name for p in r.paths[:3])
-                self.notify("✓ " + job.title, names)
+                self.notify("✓ " + job.title, (r.message or names)[:250])
                 if config.get("open_folder_after_download") and ":" in job.title and \
                         str(r.paths[0]).startswith(str(self.download_dir())):
                     reveal_in_explorer(r.paths[0])
@@ -217,6 +217,19 @@ class FirildakApp(QObject):
         d.mkdir(parents=True, exist_ok=True)
         open_path(d)
 
+    def pick_folder(self, title: str) -> Path | None:
+        start = config.get("last_browse_dir") or str(Path.home())
+        if self.ctx and self.ctx.files:
+            start = config.get("last_browse_dir") or str(self.ctx.files[0].parent)
+        folder = QFileDialog.getExistingDirectory(None, title, start)
+        if not folder:
+            return None
+        config.set("last_browse_dir", folder)
+        return Path(folder)
+
+    def submit(self, title: str, work) -> None:
+        self.jobs.submit(title, work)
+
     def save_clipboard_image(self, fmt: str) -> None:
         img: QImage = QApplication.clipboard().image()
         if img.isNull():
@@ -234,12 +247,15 @@ class FirildakApp(QObject):
             self.notify("Hata", "Resim kaydedilemedi.")
 
     # ------------------------------------------------------------ çıkış
-    def quit(self) -> None:
+    def quit(self, force: bool = False) -> None:
+        """force=True: soru sormadan kapat (kur/güncelle betiklerinden gelen istek)."""
         if self.jobs.active():
-            r = QMessageBox.question(None, APP_TITLE, "Devam eden işler var. Yine de çıkılsın mı?")
-            if r != QMessageBox.StandardButton.Yes:
-                return
+            if not force:
+                r = QMessageBox.question(None, APP_TITLE, "Devam eden işler var. Yine de çıkılsın mı?")
+                if r != QMessageBox.StandardButton.Yes:
+                    return
             self.jobs.cancel_all()
+            self.jobs.pool.waitForDone(5000)  # iptal edilen işler yarım dosyaları temizlesin
         self.hook.stop()
         self.tray.hide()
         self.app.quit()

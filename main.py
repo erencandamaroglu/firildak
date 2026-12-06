@@ -26,19 +26,42 @@ def setup_logging() -> None:
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 
-def already_running() -> bool:
+def send_to_running(message: bytes) -> bool:
+    """Çalışan örneğe mesaj gönderir; çalışan örnek yoksa False döner."""
     sock = QLocalSocket()
     sock.connectToServer(SERVER_NAME)
     if sock.waitForConnected(300):
-        sock.write(b"show")
+        sock.write(message)
         sock.flush()
-        sock.waitForBytesWritten(300)
+        sock.waitForBytesWritten(500)
         sock.disconnectFromServer()
         return True
     return False
 
 
+def quit_running(timeout_s: float = 8.0) -> int:
+    """`main.py --quit`: çalışan Fırıldak'ı düzgünce kapatır (kur/güncelle betikleri için)."""
+    import time
+
+    from PyQt6.QtCore import QCoreApplication
+
+    _app = QCoreApplication(sys.argv)
+    if not send_to_running(b"quit"):
+        return 0
+    end = time.monotonic() + timeout_s
+    while time.monotonic() < end:
+        time.sleep(0.25)
+        probe = QLocalSocket()
+        probe.connectToServer(SERVER_NAME)
+        if not probe.waitForConnected(200):
+            return 0
+        probe.disconnectFromServer()
+    return 1
+
+
 def main() -> int:
+    if "--quit" in sys.argv:
+        return quit_running()
     setup_logging()
     set_app_user_model_id(f"{APP_NAME}.App")
     app = QApplication(sys.argv)
@@ -46,7 +69,7 @@ def main() -> int:
     app.setApplicationDisplayName(APP_TITLE)
     app.setQuitOnLastWindowClosed(False)
 
-    if already_running():
+    if send_to_running(b"show"):
         logging.info("Zaten çalışıyor, mevcut örneğe haber verildi.")
         return 0
 
@@ -64,7 +87,14 @@ def main() -> int:
     def on_conn() -> None:
         c = server.nextPendingConnection()
         if c:
-            c.readyRead.connect(lambda: (c.readAll(), core.open_settings()))
+            def on_data() -> None:
+                if bytes(c.readAll()).strip() == b"quit":
+                    logging.info("Kapatma isteği alındı")
+                    core.quit(force=True)
+                else:
+                    core.open_settings()
+
+            c.readyRead.connect(on_data)
 
     server.newConnection.connect(on_conn)
     sys.excepthook = lambda t, v, tb: logging.critical("Yakalanmamış hata", exc_info=(t, v, tb))
