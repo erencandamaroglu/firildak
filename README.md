@@ -46,6 +46,7 @@ Otomatik başlatmayı kapatmak için: tepsi simgesi → Ayarlar → "Windows aç
 2. Gezgin'de istediğiniz kadar dosya/klasör seçin, Alt'a basın, **Gönder**'in üzerine gelin.
 3. Dış halkadan hedefi seçin: **tıklama taşır, Ctrl+tıklama kopyalar** (Ayarlar'dan tersine çevrilebilir).
    **Gözat…** ile listede olmayan bir klasöre bir seferlik gönderebilirsiniz.
+4. Hedefi kaldırmak için: o klasörü seçip Alt → **Hedefi kaldır**, ya da Gönder → **Düzenle**.
 
 Aynı sürücüde taşıma anında olur; diğer durumlarda ilerleme çubuğuyla kopyalanır ve iptal edilebilir. Hedefte aynı adda dosya varsa `ad (1)` olarak kaydedilir, hiçbir şeyin üzerine yazılmaz.
 

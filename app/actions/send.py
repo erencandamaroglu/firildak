@@ -24,11 +24,29 @@ def destinations(only_existing: bool = True) -> list[tuple[str, Path]]:
     return out
 
 
+def _key(path) -> str:
+    return os.path.normcase(str(Path(path).resolve()))
+
+
+def is_destination(path: Path) -> bool:
+    key = _key(path)
+    return any(_key(d.get("path", "")) == key for d in config.get("destinations") or [])
+
+
+def remove_destination(path: Path) -> bool:
+    items = list(config.get("destinations") or [])
+    key = _key(path)
+    kept = [d for d in items if _key(d.get("path", "")) != key]
+    if len(kept) == len(items):
+        return False
+    config.set("destinations", kept)
+    return True
+
+
 def add_destination(path: Path, name: str | None = None) -> bool:
     """Hedef ekler; zaten varsa False döner."""
     items = list(config.get("destinations") or [])
-    key = os.path.normcase(str(Path(path).resolve()))
-    if any(os.path.normcase(str(Path(d.get("path", "")).resolve())) == key for d in items):
+    if is_destination(path):
         return False
     items.append({"name": name or Path(path).name or str(path), "path": str(Path(path).resolve())})
     config.set("destinations", items)
@@ -197,16 +215,25 @@ def build_group(ctx, svc) -> Action:
                         hint="Klasör seç ve " + ("kopyala" if other == "copy" else "taşı"))
     children.append(gozat)
     children.append(Action("Hedef ekle", "➕", instant=add, hint="Kısayol klasör ekle"))
+    children.append(Action("Düzenle", "⚙️", instant=svc.open_settings,
+                           hint="Hedefleri sil,\nyeniden adlandır, sırala"))
     verb = "Taşı" if mode == "move" else "Kopyala"
     return Action("Gönder", "📤", children=children,
                   hint=f"Kayıtlı klasöre {verb.lower()}\nCtrl: " + ("kopyala" if mode == "move" else "taşı"))
 
 
 def pin_action(ctx, svc) -> Action | None:
-    """Tek klasör seçiliyse onu hedef listesine ekleyen eylem."""
+    """Tek klasör seçiliyse: listede değilse 'Hedef yap', listedeyse 'Hedefi kaldır'."""
     if len(ctx.files) != 1 or not ctx.files[0].is_dir():
         return None
     folder = ctx.files[0]
+
+    if is_destination(folder):
+        def unpin():
+            remove_destination(folder)
+            svc.notify("Hedef kaldırıldı", f"{folder}\nArtık Gönder menüsünde görünmeyecek.")
+
+        return Action("Hedefi\nkaldır", "✖️", instant=unpin, hint="Bu klasörü Gönder\nlistesinden çıkar")
 
     def run():
         if add_destination(folder):
