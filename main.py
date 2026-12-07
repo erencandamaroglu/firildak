@@ -4,102 +4,120 @@ from __future__ import annotations
 import getpass
 import logging
 import sys
+import time
 from logging.handlers import RotatingFileHandler
 
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWidgets import QApplication
 
-from app import APP_NAME, APP_TITLE
-from app.config import APPDATA_DIR, LOG_FILE
-from app.winutil import set_app_user_model_id
+from firildak import UYGULAMA_ADI, UYGULAMA_BASLIGI
+from firildak.ayarlar import APPDATA_KLASORU, LOG_DOSYASI
+from firildak.sistem import uygulama_kimligi_ata
 
-SERVER_NAME = f"{APP_NAME}-{getpass.getuser()}"
+SUNUCU_ADI = f"{UYGULAMA_ADI}-{getpass.getuser()}"
 
 
-def setup_logging() -> None:
-    APPDATA_DIR.mkdir(parents=True, exist_ok=True)
-    handlers: list[logging.Handler] = [RotatingFileHandler(LOG_FILE, maxBytes=1_000_000, backupCount=2,
-                                                           encoding="utf-8")]
+def gunlugu_kur() -> None:
+    APPDATA_KLASORU.mkdir(parents=True, exist_ok=True)
+    isleyiciler: list[logging.Handler] = [RotatingFileHandler(LOG_DOSYASI, maxBytes=1_000_000, backupCount=2,
+                                                              encoding="utf-8")]
     if sys.stderr is not None:  # pythonw/exe'de stderr yok
-        handlers.append(logging.StreamHandler())
-    logging.basicConfig(level=logging.INFO, handlers=handlers,
+        isleyiciler.append(logging.StreamHandler())
+    logging.basicConfig(level=logging.INFO, handlers=isleyiciler,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 
-def send_to_running(message: bytes) -> bool:
-    """Çalışan örneğe mesaj gönderir; çalışan örnek yoksa False döner."""
-    sock = QLocalSocket()
-    sock.connectToServer(SERVER_NAME)
-    if sock.waitForConnected(300):
-        sock.write(message)
-        sock.flush()
-        sock.waitForBytesWritten(500)
-        sock.disconnectFromServer()
+def calisan_var_mi(bekleme_ms: int = 200) -> bool:
+    soket = QLocalSocket()
+    soket.connectToServer(SUNUCU_ADI)
+    if soket.waitForConnected(bekleme_ms):
+        soket.disconnectFromServer()
         return True
     return False
 
 
-def quit_running(timeout_s: float = 8.0) -> int:
-    """`main.py --quit`: çalışan Fırıldak'ı düzgünce kapatır (kur/güncelle betikleri için)."""
-    import time
+def calisana_gonder(mesaj: bytes) -> bool:
+    """Çalışan örneğe mesaj gönderir; çalışan örnek yoksa False döner."""
+    soket = QLocalSocket()
+    soket.connectToServer(SUNUCU_ADI)
+    if soket.waitForConnected(300):
+        soket.write(mesaj)
+        soket.flush()
+        soket.waitForBytesWritten(500)
+        soket.disconnectFromServer()
+        return True
+    return False
 
+
+def calisani_bekle(sure_sn: float) -> bool:
+    """Çalışan örnek kapanana kadar bekler; süre içinde kapanırsa True."""
+    bitis = time.monotonic() + sure_sn
+    while time.monotonic() < bitis:
+        if not calisan_var_mi():
+            return True
+        time.sleep(0.25)
+    return False
+
+
+def calisani_kapat(sure_sn: float = 8.0) -> int:
+    """`main.py --quit`: çalışan Fırıldak'ı düzgünce kapatır (kurulum/güncelleme betikleri için)."""
     from PyQt6.QtCore import QCoreApplication
 
-    _app = QCoreApplication(sys.argv)
-    if not send_to_running(b"quit"):
+    _uygulama = QCoreApplication(sys.argv)
+    if not calisana_gonder(b"quit"):
         return 0
-    end = time.monotonic() + timeout_s
-    while time.monotonic() < end:
-        time.sleep(0.25)
-        probe = QLocalSocket()
-        probe.connectToServer(SERVER_NAME)
-        if not probe.waitForConnected(200):
-            return 0
-        probe.disconnectFromServer()
-    return 1
+    return 0 if calisani_bekle(sure_sn) else 1
 
 
 def main() -> int:
     if "--quit" in sys.argv:
-        return quit_running()
-    setup_logging()
-    set_app_user_model_id(f"{APP_NAME}.App")
-    app = QApplication(sys.argv)
-    app.setApplicationName(APP_NAME)
-    app.setApplicationDisplayName(APP_TITLE)
-    app.setQuitOnLastWindowClosed(False)
+        return calisani_kapat()
+    gunlugu_kur()
+    uygulama_kimligi_ata(f"{UYGULAMA_ADI}.App")
 
-    if send_to_running(b"show"):
+    from firildak.ayarlar import ayarlar
+    from firildak.ceviri import dil_ayarla
+
+    dil_ayarla(ayarlar.al("language") or "")
+
+    uygulama = QApplication(sys.argv)
+    uygulama.setApplicationName(UYGULAMA_ADI)
+    uygulama.setApplicationDisplayName(UYGULAMA_BASLIGI)
+    uygulama.setQuitOnLastWindowClosed(False)
+
+    if "--yeniden" in sys.argv:  # dil değişikliği: eski örneğin kapanmasını bekle
+        calisani_bekle(10)
+    if calisana_gonder(b"show"):
         logging.info("Zaten çalışıyor, mevcut örneğe haber verildi.")
         return 0
 
-    from app.config import migrate_legacy
-    from app.main_app import FirildakApp
+    from firildak.ana_uygulama import FirildakUygulamasi
+    from firildak.ayarlar import eski_surumu_tasi
 
-    migrate_legacy()
+    eski_surumu_tasi()
 
-    core = FirildakApp(app)
+    cekirdek = FirildakUygulamasi(uygulama)
 
-    server = QLocalServer()
-    QLocalServer.removeServer(SERVER_NAME)
-    server.listen(SERVER_NAME)
+    sunucu = QLocalServer()
+    QLocalServer.removeServer(SUNUCU_ADI)
+    sunucu.listen(SUNUCU_ADI)
 
-    def on_conn() -> None:
-        c = server.nextPendingConnection()
-        if c:
-            def on_data() -> None:
-                if bytes(c.readAll()).strip() == b"quit":
+    def baglanti_geldi() -> None:
+        baglanti = sunucu.nextPendingConnection()
+        if baglanti:
+            def veri_geldi() -> None:
+                if bytes(baglanti.readAll()).strip() == b"quit":
                     logging.info("Kapatma isteği alındı")
-                    core.quit(force=True)
+                    cekirdek.cikis(zorla=True)
                 else:
-                    core.open_settings()
+                    cekirdek.ayarlari_ac()
 
-            c.readyRead.connect(on_data)
+            baglanti.readyRead.connect(veri_geldi)
 
-    server.newConnection.connect(on_conn)
-    sys.excepthook = lambda t, v, tb: logging.critical("Yakalanmamış hata", exc_info=(t, v, tb))
-    logging.info("%s başladı", APP_TITLE)
-    return app.exec()
+    sunucu.newConnection.connect(baglanti_geldi)
+    sys.excepthook = lambda t, d, iz: logging.critical("Yakalanmamış hata", exc_info=(t, d, iz))
+    logging.info("%s başladı", UYGULAMA_BASLIGI)
+    return uygulama.exec()
 
 
 if __name__ == "__main__":

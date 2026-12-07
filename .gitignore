@@ -1,6 +1,17 @@
 __pycache__/
-*.pyc
+*.py[cod]
 build/
 dist/
 *.spec
 .venv/
+venv/
+env/
+.env
+.env.*
+
+# Yerel çalışma dosyaları (yayınlanmaz)
+hafiza/
+versiyon/
+AGENTS.md
+CLAUDE.md
+.vscode/

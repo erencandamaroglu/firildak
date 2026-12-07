@@ -1,0 +1,2674 @@
+{
+ "png": {
+  "aciklama": "resim.png",
+  "menu": [
+   {
+    "etiket": "Dönüştür",
+    "simge": "🔄",
+    "ipucu": "Format seç",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "JPG",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "JPG formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "WEBP",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "WEBP formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "ICO",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "ICO formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "BMP",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "BMP formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "GIF",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "GIF formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "TIFF",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "TIFF formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "AVIF",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "AVIF formatına dönüştür",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Boyutlandır",
+    "simge": "📐",
+    "ipucu": "Yeni boyut",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "%25",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "%25 küçült",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "%50",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "%50 küçült",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "%75",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "%75 küçült",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "1920px",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Uzun kenar 1920 px",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "1280px",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Uzun kenar 1280 px",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "800px",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Uzun kenar 800 px",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "512px",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Uzun kenar 512 px",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Özel…",
+      "simge": "📏",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   },
+   {
+    "etiket": "Sıkıştır",
+    "simge": "🗜️",
+    "ipucu": "Dosya boyutunu küçült",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "JPG %80",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "JPG kalite 80",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "JPG %60",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "JPG kalite 60",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "WEBP %80",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "WEBP kalite 80",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "WEBP %60",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "WEBP kalite 60",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Düzenle",
+    "simge": "✏️",
+    "ipucu": "Kırp, döndür, çevir",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Kırp /\nBoyut…",
+      "simge": "✂️",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Sağa 90°",
+      "simge": "↻",
+      "ipucu": "",
+      "baslik": "Sağa döndür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Sola 90°",
+      "simge": "↺",
+      "ipucu": "",
+      "baslik": "Sola döndür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "180°",
+      "simge": "⟲",
+      "ipucu": "",
+      "baslik": "180° döndür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Yatay ayna",
+      "simge": "⇋",
+      "ipucu": "",
+      "baslik": "Yatay çevir",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Dikey ayna",
+      "simge": "⇵",
+      "ipucu": "",
+      "baslik": "Dikey çevir",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Siyah-beyaz",
+      "simge": "◐",
+      "ipucu": "",
+      "baslik": "Gri tonlama",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Bilgileri sil",
+    "simge": "🧹",
+    "ipucu": "EXIF ve konum verisini temizler",
+    "baslik": "EXIF/konum bilgisini temizle",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "PDF yap",
+    "simge": "📄",
+    "ipucu": "",
+    "baslik": "PDF yap",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Dosya",
+    "simge": "📁",
+    "ipucu": "Genel dosya işlemleri",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Yolu\nkopyala",
+      "simge": "📋",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Adı\nkopyala",
+      "simge": "🏷️",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "ZIP'le",
+      "simge": "📦",
+      "ipucu": "",
+      "baslik": "ZIP arşivi oluştur",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "SHA-256",
+      "simge": "#️⃣",
+      "ipucu": "",
+      "baslik": "SHA-256 hesapla",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Boyut",
+      "simge": "📏",
+      "ipucu": "",
+      "baslik": "Toplam boyut",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Gönder",
+    "simge": "📤",
+    "ipucu": "Kayıtlı klasöre taşı\nCtrl: kopyala",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Gözat…",
+      "simge": "🔍",
+      "ipucu": "Klasör seç ve gönder\nCtrl: kopyala",
+      "baslik": "",
+      "is": false,
+      "aninda": true,
+      "ctrl": {
+       "etiket": "Gözat…",
+       "simge": "🔍",
+       "ipucu": "Klasör seç ve kopyala",
+       "baslik": "",
+       "is": false,
+       "aninda": true
+      }
+     },
+     {
+      "etiket": "Hedef ekle",
+      "simge": "➕",
+      "ipucu": "Kısayol klasör ekle",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Düzenle",
+      "simge": "⚙️",
+      "ipucu": "Hedefleri sil,\nyeniden adlandır, sırala",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   }
+  ]
+ },
+ "iki_jpg": {
+  "aciklama": "2 resim",
+  "menu": [
+   {
+    "etiket": "Dönüştür",
+    "simge": "🔄",
+    "ipucu": "Format seç",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "PNG",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "PNG formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "WEBP",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "WEBP formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "ICO",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "ICO formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "BMP",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "BMP formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "GIF",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "GIF formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "TIFF",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "TIFF formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "AVIF",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "AVIF formatına dönüştür",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Boyutlandır",
+    "simge": "📐",
+    "ipucu": "Yeni boyut",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "%25",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "%25 küçült",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "%50",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "%50 küçült",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "%75",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "%75 küçült",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "1920px",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Uzun kenar 1920 px",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "1280px",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Uzun kenar 1280 px",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "800px",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Uzun kenar 800 px",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "512px",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Uzun kenar 512 px",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Özel…",
+      "simge": "📏",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   },
+   {
+    "etiket": "Sıkıştır",
+    "simge": "🗜️",
+    "ipucu": "Dosya boyutunu küçült",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "JPG %80",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "JPG kalite 80",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "JPG %60",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "JPG kalite 60",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "WEBP %80",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "WEBP kalite 80",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "WEBP %60",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "WEBP kalite 60",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Düzenle",
+    "simge": "✏️",
+    "ipucu": "Kırp, döndür, çevir",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Kırp /\nBoyut…",
+      "simge": "✂️",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Sağa 90°",
+      "simge": "↻",
+      "ipucu": "",
+      "baslik": "Sağa döndür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Sola 90°",
+      "simge": "↺",
+      "ipucu": "",
+      "baslik": "Sola döndür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "180°",
+      "simge": "⟲",
+      "ipucu": "",
+      "baslik": "180° döndür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Yatay ayna",
+      "simge": "⇋",
+      "ipucu": "",
+      "baslik": "Yatay çevir",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Dikey ayna",
+      "simge": "⇵",
+      "ipucu": "",
+      "baslik": "Dikey çevir",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Siyah-beyaz",
+      "simge": "◐",
+      "ipucu": "",
+      "baslik": "Gri tonlama",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Bilgileri sil",
+    "simge": "🧹",
+    "ipucu": "EXIF ve konum verisini temizler",
+    "baslik": "EXIF/konum bilgisini temizle",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "PDF'e birleştir",
+    "simge": "📄",
+    "ipucu": "",
+    "baslik": "PDF'e birleştir",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Dosya",
+    "simge": "📁",
+    "ipucu": "Genel dosya işlemleri",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Yolu\nkopyala",
+      "simge": "📋",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Adı\nkopyala",
+      "simge": "🏷️",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "ZIP'le",
+      "simge": "📦",
+      "ipucu": "",
+      "baslik": "ZIP arşivi oluştur",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "SHA-256",
+      "simge": "#️⃣",
+      "ipucu": "",
+      "baslik": "SHA-256 hesapla",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Boyut",
+      "simge": "📏",
+      "ipucu": "",
+      "baslik": "Toplam boyut",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Gönder",
+    "simge": "📤",
+    "ipucu": "Kayıtlı klasöre taşı\nCtrl: kopyala",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Gözat…",
+      "simge": "🔍",
+      "ipucu": "Klasör seç ve gönder\nCtrl: kopyala",
+      "baslik": "",
+      "is": false,
+      "aninda": true,
+      "ctrl": {
+       "etiket": "Gözat…",
+       "simge": "🔍",
+       "ipucu": "Klasör seç ve kopyala",
+       "baslik": "",
+       "is": false,
+       "aninda": true
+      }
+     },
+     {
+      "etiket": "Hedef ekle",
+      "simge": "➕",
+      "ipucu": "Kısayol klasör ekle",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Düzenle",
+      "simge": "⚙️",
+      "ipucu": "Hedefleri sil,\nyeniden adlandır, sırala",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   }
+  ]
+ },
+ "mp3": {
+  "aciklama": "muzik.mp3",
+  "menu": [
+   {
+    "etiket": "Dönüştür",
+    "simge": "🔄",
+    "ipucu": "Format seç",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "MP3 320",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "MP3 320 formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "MP3 192",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "MP3 192 formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "MP3 128",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "MP3 128 formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "WAV",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "WAV formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "FLAC",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "FLAC formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "M4A",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "M4A formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "OGG",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "OGG formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "OPUS",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "OPUS formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "AAC",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "AAC formatına dönüştür",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "WAV",
+    "simge": "🎵",
+    "ipucu": "",
+    "baslik": "WAV'a dönüştür",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Araçlar",
+    "simge": "🛠️",
+    "ipucu": "Ses araçları",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Ses seviyesi\neşitle",
+      "simge": "🔊",
+      "ipucu": "",
+      "baslik": "Ses seviyesini normalleştir",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Zil sesi\n(iPhone)",
+      "simge": "📱",
+      "ipucu": "",
+      "baslik": "iPhone zil sesi (30 sn)",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Zil sesi\n(MP3)",
+      "simge": "🔔",
+      "ipucu": "",
+      "baslik": "Zil sesi MP3 (30 sn)",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Hızlandır\n×1.25",
+      "simge": "⏩",
+      "ipucu": "",
+      "baslik": "×1.25 hız",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Yavaşlat\n×0.8",
+      "simge": "⏪",
+      "ipucu": "",
+      "baslik": "×0.8 hız",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Dosya",
+    "simge": "📁",
+    "ipucu": "Genel dosya işlemleri",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Yolu\nkopyala",
+      "simge": "📋",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Adı\nkopyala",
+      "simge": "🏷️",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "ZIP'le",
+      "simge": "📦",
+      "ipucu": "",
+      "baslik": "ZIP arşivi oluştur",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "SHA-256",
+      "simge": "#️⃣",
+      "ipucu": "",
+      "baslik": "SHA-256 hesapla",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Boyut",
+      "simge": "📏",
+      "ipucu": "",
+      "baslik": "Toplam boyut",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Gönder",
+    "simge": "📤",
+    "ipucu": "Kayıtlı klasöre taşı\nCtrl: kopyala",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Gözat…",
+      "simge": "🔍",
+      "ipucu": "Klasör seç ve gönder\nCtrl: kopyala",
+      "baslik": "",
+      "is": false,
+      "aninda": true,
+      "ctrl": {
+       "etiket": "Gözat…",
+       "simge": "🔍",
+       "ipucu": "Klasör seç ve kopyala",
+       "baslik": "",
+       "is": false,
+       "aninda": true
+      }
+     },
+     {
+      "etiket": "Hedef ekle",
+      "simge": "➕",
+      "ipucu": "Kısayol klasör ekle",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Düzenle",
+      "simge": "⚙️",
+      "ipucu": "Hedefleri sil,\nyeniden adlandır, sırala",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   }
+  ]
+ },
+ "wav": {
+  "aciklama": "ses.wav",
+  "menu": [
+   {
+    "etiket": "Dönüştür",
+    "simge": "🔄",
+    "ipucu": "Format seç",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "MP3 320",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "MP3 320 formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "MP3 192",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "MP3 192 formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "MP3 128",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "MP3 128 formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "FLAC",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "FLAC formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "M4A",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "M4A formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "OGG",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "OGG formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "OPUS",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "OPUS formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "AAC",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "AAC formatına dönüştür",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "MP3",
+    "simge": "🎵",
+    "ipucu": "",
+    "baslik": "MP3 320 kbps",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Araçlar",
+    "simge": "🛠️",
+    "ipucu": "Ses araçları",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Ses seviyesi\neşitle",
+      "simge": "🔊",
+      "ipucu": "",
+      "baslik": "Ses seviyesini normalleştir",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Zil sesi\n(iPhone)",
+      "simge": "📱",
+      "ipucu": "",
+      "baslik": "iPhone zil sesi (30 sn)",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Zil sesi\n(MP3)",
+      "simge": "🔔",
+      "ipucu": "",
+      "baslik": "Zil sesi MP3 (30 sn)",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Hızlandır\n×1.25",
+      "simge": "⏩",
+      "ipucu": "",
+      "baslik": "×1.25 hız",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Yavaşlat\n×0.8",
+      "simge": "⏪",
+      "ipucu": "",
+      "baslik": "×0.8 hız",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Dosya",
+    "simge": "📁",
+    "ipucu": "Genel dosya işlemleri",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Yolu\nkopyala",
+      "simge": "📋",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Adı\nkopyala",
+      "simge": "🏷️",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "ZIP'le",
+      "simge": "📦",
+      "ipucu": "",
+      "baslik": "ZIP arşivi oluştur",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "SHA-256",
+      "simge": "#️⃣",
+      "ipucu": "",
+      "baslik": "SHA-256 hesapla",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Boyut",
+      "simge": "📏",
+      "ipucu": "",
+      "baslik": "Toplam boyut",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Gönder",
+    "simge": "📤",
+    "ipucu": "Kayıtlı klasöre taşı\nCtrl: kopyala",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Gözat…",
+      "simge": "🔍",
+      "ipucu": "Klasör seç ve gönder\nCtrl: kopyala",
+      "baslik": "",
+      "is": false,
+      "aninda": true,
+      "ctrl": {
+       "etiket": "Gözat…",
+       "simge": "🔍",
+       "ipucu": "Klasör seç ve kopyala",
+       "baslik": "",
+       "is": false,
+       "aninda": true
+      }
+     },
+     {
+      "etiket": "Hedef ekle",
+      "simge": "➕",
+      "ipucu": "Kısayol klasör ekle",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Düzenle",
+      "simge": "⚙️",
+      "ipucu": "Hedefleri sil,\nyeniden adlandır, sırala",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   }
+  ]
+ },
+ "mp4": {
+  "aciklama": "film.mp4",
+  "menu": [
+   {
+    "etiket": "Dönüştür",
+    "simge": "🔄",
+    "ipucu": "Format seç",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "MKV",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "MKV formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "WEBM",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "WEBM formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "MOV",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "MOV formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "AVI",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "AVI formatına dönüştür",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "WMV",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "WMV formatına dönüştür",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Sesi çıkar",
+    "simge": "🎵",
+    "ipucu": "Videodan ses",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "MP3",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Sesi MP3 olarak çıkar",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "WAV",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Sesi WAV olarak çıkar",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "M4A",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Sesi M4A olarak çıkar",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "GIF yap",
+    "simge": "🎞️",
+    "ipucu": "Animasyonlu GIF",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "480px\n12fps",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "GIF 480px",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "320px\n10fps",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "GIF 320px",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "720px\n15fps",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "GIF 720px",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Sıkıştır",
+    "simge": "🗜️",
+    "ipucu": "H.264 ile küçült",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Aynı boyut",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Videoyu sıkıştır",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "1080p",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "1080p sıkıştır",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "720p",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "720p sıkıştır",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "480p",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "480p sıkıştır",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Kare al",
+    "simge": "🖼️",
+    "ipucu": "Resim olarak kaydet",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "İlk kare",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "İlk kareyi kaydet",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Orta kare",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Orta kareyi kaydet",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Son kare",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Son kareyi kaydet",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "12 kare",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "12 kare çıkar",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Sesi kaldır",
+    "simge": "🔇",
+    "ipucu": "",
+    "baslik": "Sesi kaldır",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Dosya",
+    "simge": "📁",
+    "ipucu": "Genel dosya işlemleri",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Yolu\nkopyala",
+      "simge": "📋",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Adı\nkopyala",
+      "simge": "🏷️",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "ZIP'le",
+      "simge": "📦",
+      "ipucu": "",
+      "baslik": "ZIP arşivi oluştur",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "SHA-256",
+      "simge": "#️⃣",
+      "ipucu": "",
+      "baslik": "SHA-256 hesapla",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Boyut",
+      "simge": "📏",
+      "ipucu": "",
+      "baslik": "Toplam boyut",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Gönder",
+    "simge": "📤",
+    "ipucu": "Kayıtlı klasöre taşı\nCtrl: kopyala",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Gözat…",
+      "simge": "🔍",
+      "ipucu": "Klasör seç ve gönder\nCtrl: kopyala",
+      "baslik": "",
+      "is": false,
+      "aninda": true,
+      "ctrl": {
+       "etiket": "Gözat…",
+       "simge": "🔍",
+       "ipucu": "Klasör seç ve kopyala",
+       "baslik": "",
+       "is": false,
+       "aninda": true
+      }
+     },
+     {
+      "etiket": "Hedef ekle",
+      "simge": "➕",
+      "ipucu": "Kısayol klasör ekle",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Düzenle",
+      "simge": "⚙️",
+      "ipucu": "Hedefleri sil,\nyeniden adlandır, sırala",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   }
+  ]
+ },
+ "pdf": {
+  "aciklama": "belge.pdf",
+  "menu": [
+   {
+    "etiket": "Resme çevir",
+    "simge": "🖼️",
+    "ipucu": "Her sayfa bir resim",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "PNG\n150 dpi",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "PDF → PNG",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "JPG\n150 dpi",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "PDF → JPG",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "PNG\n300 dpi",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "PDF → PNG 300dpi",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Sayfalara\nayır",
+    "simge": "✂️",
+    "ipucu": "",
+    "baslik": "PDF'i sayfalara ayır",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Sıkıştır",
+    "simge": "🗜️",
+    "ipucu": "",
+    "baslik": "PDF'i sıkıştır",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Metni çıkar",
+    "simge": "📝",
+    "ipucu": "",
+    "baslik": "PDF metnini TXT'ye çıkar",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Dosya",
+    "simge": "📁",
+    "ipucu": "Genel dosya işlemleri",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Yolu\nkopyala",
+      "simge": "📋",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Adı\nkopyala",
+      "simge": "🏷️",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "ZIP'le",
+      "simge": "📦",
+      "ipucu": "",
+      "baslik": "ZIP arşivi oluştur",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "SHA-256",
+      "simge": "#️⃣",
+      "ipucu": "",
+      "baslik": "SHA-256 hesapla",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Boyut",
+      "simge": "📏",
+      "ipucu": "",
+      "baslik": "Toplam boyut",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Gönder",
+    "simge": "📤",
+    "ipucu": "Kayıtlı klasöre taşı\nCtrl: kopyala",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Gözat…",
+      "simge": "🔍",
+      "ipucu": "Klasör seç ve gönder\nCtrl: kopyala",
+      "baslik": "",
+      "is": false,
+      "aninda": true,
+      "ctrl": {
+       "etiket": "Gözat…",
+       "simge": "🔍",
+       "ipucu": "Klasör seç ve kopyala",
+       "baslik": "",
+       "is": false,
+       "aninda": true
+      }
+     },
+     {
+      "etiket": "Hedef ekle",
+      "simge": "➕",
+      "ipucu": "Kısayol klasör ekle",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Düzenle",
+      "simge": "⚙️",
+      "ipucu": "Hedefleri sil,\nyeniden adlandır, sırala",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   }
+  ]
+ },
+ "iki_pdf": {
+  "aciklama": "2 PDF",
+  "menu": [
+   {
+    "etiket": "Birleştir",
+    "simge": "📚",
+    "ipucu": "",
+    "baslik": "2 PDF'i birleştir",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Resme çevir",
+    "simge": "🖼️",
+    "ipucu": "Her sayfa bir resim",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "PNG\n150 dpi",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "PDF → PNG",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "JPG\n150 dpi",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "PDF → JPG",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "PNG\n300 dpi",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "PDF → PNG 300dpi",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Sayfalara\nayır",
+    "simge": "✂️",
+    "ipucu": "",
+    "baslik": "PDF'i sayfalara ayır",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Sıkıştır",
+    "simge": "🗜️",
+    "ipucu": "",
+    "baslik": "PDF'i sıkıştır",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Metni çıkar",
+    "simge": "📝",
+    "ipucu": "",
+    "baslik": "PDF metnini TXT'ye çıkar",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Dosya",
+    "simge": "📁",
+    "ipucu": "Genel dosya işlemleri",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Yolu\nkopyala",
+      "simge": "📋",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Adı\nkopyala",
+      "simge": "🏷️",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "ZIP'le",
+      "simge": "📦",
+      "ipucu": "",
+      "baslik": "ZIP arşivi oluştur",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "SHA-256",
+      "simge": "#️⃣",
+      "ipucu": "",
+      "baslik": "SHA-256 hesapla",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Boyut",
+      "simge": "📏",
+      "ipucu": "",
+      "baslik": "Toplam boyut",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Gönder",
+    "simge": "📤",
+    "ipucu": "Kayıtlı klasöre taşı\nCtrl: kopyala",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Gözat…",
+      "simge": "🔍",
+      "ipucu": "Klasör seç ve gönder\nCtrl: kopyala",
+      "baslik": "",
+      "is": false,
+      "aninda": true,
+      "ctrl": {
+       "etiket": "Gözat…",
+       "simge": "🔍",
+       "ipucu": "Klasör seç ve kopyala",
+       "baslik": "",
+       "is": false,
+       "aninda": true
+      }
+     },
+     {
+      "etiket": "Hedef ekle",
+      "simge": "➕",
+      "ipucu": "Kısayol klasör ekle",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Düzenle",
+      "simge": "⚙️",
+      "ipucu": "Hedefleri sil,\nyeniden adlandır, sırala",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   }
+  ]
+ },
+ "zip": {
+  "aciklama": "arsiv.zip",
+  "menu": [
+   {
+    "etiket": "Çıkar",
+    "simge": "📂",
+    "ipucu": "",
+    "baslik": "ZIP'ten çıkar",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Yolu\nkopyala",
+    "simge": "📋",
+    "ipucu": "",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Adı\nkopyala",
+    "simge": "🏷️",
+    "ipucu": "",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "ZIP'le",
+    "simge": "📦",
+    "ipucu": "",
+    "baslik": "ZIP arşivi oluştur",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "SHA-256",
+    "simge": "#️⃣",
+    "ipucu": "",
+    "baslik": "SHA-256 hesapla",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Boyut",
+    "simge": "📏",
+    "ipucu": "",
+    "baslik": "Toplam boyut",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Gönder",
+    "simge": "📤",
+    "ipucu": "Kayıtlı klasöre taşı\nCtrl: kopyala",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Gözat…",
+      "simge": "🔍",
+      "ipucu": "Klasör seç ve gönder\nCtrl: kopyala",
+      "baslik": "",
+      "is": false,
+      "aninda": true,
+      "ctrl": {
+       "etiket": "Gözat…",
+       "simge": "🔍",
+       "ipucu": "Klasör seç ve kopyala",
+       "baslik": "",
+       "is": false,
+       "aninda": true
+      }
+     },
+     {
+      "etiket": "Hedef ekle",
+      "simge": "➕",
+      "ipucu": "Kısayol klasör ekle",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Düzenle",
+      "simge": "⚙️",
+      "ipucu": "Hedefleri sil,\nyeniden adlandır, sırala",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   }
+  ]
+ },
+ "klasor": {
+  "aciklama": "Klasor",
+  "menu": [
+   {
+    "etiket": "Yolu\nkopyala",
+    "simge": "📋",
+    "ipucu": "",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Adı\nkopyala",
+    "simge": "🏷️",
+    "ipucu": "",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "ZIP'le",
+    "simge": "📦",
+    "ipucu": "",
+    "baslik": "ZIP arşivi oluştur",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "SHA-256",
+    "simge": "#️⃣",
+    "ipucu": "",
+    "baslik": "SHA-256 hesapla",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Boyut",
+    "simge": "📏",
+    "ipucu": "",
+    "baslik": "Toplam boyut",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Hedef yap",
+    "simge": "📌",
+    "ipucu": "Bu klasörü Gönder\nlistesine ekle",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Gönder",
+    "simge": "📤",
+    "ipucu": "Kayıtlı klasöre taşı\nCtrl: kopyala",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Gözat…",
+      "simge": "🔍",
+      "ipucu": "Klasör seç ve gönder\nCtrl: kopyala",
+      "baslik": "",
+      "is": false,
+      "aninda": true,
+      "ctrl": {
+       "etiket": "Gözat…",
+       "simge": "🔍",
+       "ipucu": "Klasör seç ve kopyala",
+       "baslik": "",
+       "is": false,
+       "aninda": true
+      }
+     },
+     {
+      "etiket": "Hedef ekle",
+      "simge": "➕",
+      "ipucu": "Kısayol klasör ekle",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Düzenle",
+      "simge": "⚙️",
+      "ipucu": "Hedefleri sil,\nyeniden adlandır, sırala",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   }
+  ]
+ },
+ "hedef_klasor": {
+  "aciklama": "Hedef1",
+  "menu": [
+   {
+    "etiket": "Yolu\nkopyala",
+    "simge": "📋",
+    "ipucu": "",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Adı\nkopyala",
+    "simge": "🏷️",
+    "ipucu": "",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "ZIP'le",
+    "simge": "📦",
+    "ipucu": "",
+    "baslik": "ZIP arşivi oluştur",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "SHA-256",
+    "simge": "#️⃣",
+    "ipucu": "",
+    "baslik": "SHA-256 hesapla",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Boyut",
+    "simge": "📏",
+    "ipucu": "",
+    "baslik": "Toplam boyut",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Hedefi\nkaldır",
+    "simge": "✖️",
+    "ipucu": "Bu klasörü Gönder\nlistesinden çıkar",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Gönder",
+    "simge": "📤",
+    "ipucu": "Kayıtlı klasöre taşı\nCtrl: kopyala",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Hedef1",
+      "simge": "📁",
+      "ipucu": "Taşı\nCtrl: kopyala",
+      "baslik": "1 öğe → Hedef1 (taşı)",
+      "is": true,
+      "aninda": false,
+      "ctrl": {
+       "etiket": "Hedef1",
+       "simge": "📁",
+       "ipucu": "Kopyala\nCtrl: taşı",
+       "baslik": "1 öğe → Hedef1 (kopyala)",
+       "is": true,
+       "aninda": false
+      }
+     },
+     {
+      "etiket": "İkinci",
+      "simge": "📁",
+      "ipucu": "Taşı\nCtrl: kopyala",
+      "baslik": "1 öğe → İkinci (taşı)",
+      "is": true,
+      "aninda": false,
+      "ctrl": {
+       "etiket": "İkinci",
+       "simge": "📁",
+       "ipucu": "Kopyala\nCtrl: taşı",
+       "baslik": "1 öğe → İkinci (kopyala)",
+       "is": true,
+       "aninda": false
+      }
+     },
+     {
+      "etiket": "Gözat…",
+      "simge": "🔍",
+      "ipucu": "Klasör seç ve gönder\nCtrl: kopyala",
+      "baslik": "",
+      "is": false,
+      "aninda": true,
+      "ctrl": {
+       "etiket": "Gözat…",
+       "simge": "🔍",
+       "ipucu": "Klasör seç ve kopyala",
+       "baslik": "",
+       "is": false,
+       "aninda": true
+      }
+     },
+     {
+      "etiket": "Hedef ekle",
+      "simge": "➕",
+      "ipucu": "Kısayol klasör ekle",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Düzenle",
+      "simge": "⚙️",
+      "ipucu": "Hedefleri sil,\nyeniden adlandır, sırala",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   }
+  ]
+ },
+ "karisik": {
+  "aciklama": "2 dosya",
+  "menu": [
+   {
+    "etiket": "Yolu\nkopyala",
+    "simge": "📋",
+    "ipucu": "",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Adı\nkopyala",
+    "simge": "🏷️",
+    "ipucu": "",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "ZIP'le",
+    "simge": "📦",
+    "ipucu": "",
+    "baslik": "ZIP arşivi oluştur",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "SHA-256",
+    "simge": "#️⃣",
+    "ipucu": "",
+    "baslik": "SHA-256 hesapla",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Boyut",
+    "simge": "📏",
+    "ipucu": "",
+    "baslik": "Toplam boyut",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Gönder",
+    "simge": "📤",
+    "ipucu": "Kayıtlı klasöre taşı\nCtrl: kopyala",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Gözat…",
+      "simge": "🔍",
+      "ipucu": "Klasör seç ve gönder\nCtrl: kopyala",
+      "baslik": "",
+      "is": false,
+      "aninda": true,
+      "ctrl": {
+       "etiket": "Gözat…",
+       "simge": "🔍",
+       "ipucu": "Klasör seç ve kopyala",
+       "baslik": "",
+       "is": false,
+       "aninda": true
+      }
+     },
+     {
+      "etiket": "Hedef ekle",
+      "simge": "➕",
+      "ipucu": "Kısayol klasör ekle",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Düzenle",
+      "simge": "⚙️",
+      "ipucu": "Hedefleri sil,\nyeniden adlandır, sırala",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   }
+  ]
+ },
+ "youtube_liste": {
+  "aciklama": "YouTube",
+  "menu": [
+   {
+    "etiket": "Video indir",
+    "simge": "⬇️",
+    "ipucu": "",
+    "baslik": "YouTube: Video (en iyi)",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Kalite seç",
+    "simge": "🎚️",
+    "ipucu": "Video kalitesi",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "En iyi",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "YouTube: En iyi",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "1080p",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "YouTube: 1080p",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "720p",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "YouTube: 720p",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "480p",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "YouTube: 480p",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Uyumlu\nMP4",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "YouTube: Uyumlu\nMP4",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "MP3 indir",
+    "simge": "🎵",
+    "ipucu": "",
+    "baslik": "YouTube: MP3 320",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Ses",
+    "simge": "🎧",
+    "ipucu": "Sadece ses",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "MP3 320",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "YouTube: MP3 320",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "M4A",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "YouTube: M4A",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Kapak resmi",
+    "simge": "🖼️",
+    "ipucu": "",
+    "baslik": "YouTube: Kapak resmi",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Listeyi indir",
+    "simge": "📃",
+    "ipucu": "Çalma listesinin tamamı",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Tümü\nvideo",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "YouTube: Tümü\nvideo",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Tümü\nMP3",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "YouTube: Tümü\nMP3",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "QR kod",
+    "simge": "🔳",
+    "ipucu": "Bağlantının QR kodu",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Temiz link",
+    "simge": "🧼",
+    "ipucu": "Takip parametrelerini sil",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   }
+  ]
+ },
+ "instagram": {
+  "aciklama": "Instagram",
+  "menu": [
+   {
+    "etiket": "Video indir",
+    "simge": "⬇️",
+    "ipucu": "",
+    "baslik": "Instagram: Video (en iyi)",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Kalite seç",
+    "simge": "🎚️",
+    "ipucu": "Video kalitesi",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "En iyi",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Instagram: En iyi",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "1080p",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Instagram: 1080p",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "720p",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Instagram: 720p",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "480p",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Instagram: 480p",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "Uyumlu\nMP4",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Instagram: Uyumlu\nMP4",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "MP3 indir",
+    "simge": "🎵",
+    "ipucu": "",
+    "baslik": "Instagram: MP3 320",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "Ses",
+    "simge": "🎧",
+    "ipucu": "Sadece ses",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "MP3 320",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Instagram: MP3 320",
+      "is": true,
+      "aninda": false
+     },
+     {
+      "etiket": "M4A",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "Instagram: M4A",
+      "is": true,
+      "aninda": false
+     }
+    ]
+   },
+   {
+    "etiket": "Kapak resmi",
+    "simge": "🖼️",
+    "ipucu": "",
+    "baslik": "Instagram: Kapak resmi",
+    "is": true,
+    "aninda": false
+   },
+   {
+    "etiket": "QR kod",
+    "simge": "🔳",
+    "ipucu": "Bağlantının QR kodu",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Temiz link",
+    "simge": "🧼",
+    "ipucu": "Takip parametrelerini sil",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   }
+  ]
+ },
+ "metin": {
+  "aciklama": "Panodaki metin",
+  "menu": [
+   {
+    "etiket": "Harf",
+    "simge": "🔠",
+    "ipucu": "Büyük/küçük harf",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "BÜYÜK",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "küçük",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Baş Harf",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Cümle",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   },
+   {
+    "etiket": "Temizle",
+    "simge": "🧹",
+    "ipucu": "Metni düzenle",
+    "baslik": "",
+    "is": false,
+    "aninda": false,
+    "alt": [
+     {
+      "etiket": "Boşluk\ntemizle",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "Tek satır",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     },
+     {
+      "etiket": "slug",
+      "simge": "",
+      "ipucu": "",
+      "baslik": "",
+      "is": false,
+      "aninda": true
+     }
+    ]
+   },
+   {
+    "etiket": "QR kod",
+    "simge": "🔳",
+    "ipucu": "Metnin QR kodu",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Say",
+    "simge": "🔢",
+    "ipucu": "Karakter / kelime say",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   }
+  ]
+ },
+ "pano_resim": {
+  "aciklama": "Panodaki resim",
+  "menu": [
+   {
+    "etiket": "PNG kaydet",
+    "simge": "💾",
+    "ipucu": "Panodaki resmi kaydet",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "JPG kaydet",
+    "simge": "🖼️",
+    "ipucu": "Panodaki resmi kaydet",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "İndirilenler",
+    "simge": "📥",
+    "ipucu": "İndirme klasörünü aç",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "İşler",
+    "simge": "📊",
+    "ipucu": "Son işler ve ilerleme",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Ayarlar",
+    "simge": "⚙️",
+    "ipucu": "Fırıldak ayarları",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Nasıl?",
+    "simge": "❔",
+    "ipucu": "Kısa kullanım bilgisi",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   }
+  ]
+ },
+ "bos": {
+  "aciklama": "Fırıldak",
+  "menu": [
+   {
+    "etiket": "İndirilenler",
+    "simge": "📥",
+    "ipucu": "İndirme klasörünü aç",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "İşler",
+    "simge": "📊",
+    "ipucu": "Son işler ve ilerleme",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Ayarlar",
+    "simge": "⚙️",
+    "ipucu": "Fırıldak ayarları",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   },
+   {
+    "etiket": "Nasıl?",
+    "simge": "❔",
+    "ipucu": "Kısa kullanım bilgisi",
+    "baslik": "",
+    "is": false,
+    "aninda": true
+   }
+  ]
+ }
+}

@@ -1,12 +1,17 @@
 # Fırıldak
 
+Türkçe | [English](README.en.md)
+
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-green.svg)](LICENSE)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-blue.svg)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-yellow.svg)
 
 Windows'ta arka planda çalışır. Bir dosya seçip ya da bir link kopyalayıp **sol Alt'a bir kez basınca** imlecin olduğu yerde dairesel bir menü açılır.
 
-![Fırıldak menüsü: bir PNG seçiliyken Dönüştür alt menüsü](docs/menu.png)
+| | |
+|---|---|
+| ![Bir resim seçiliyken Dönüştür alt menüsü](docs/ekran/tr_menu_resim.png) | ![YouTube linki kopyalıyken kalite seçimi](docs/ekran/tr_menu_link.png) |
+| ![İki PDF seçiliyken Gönder menüsü](docs/ekran/tr_menu_gonder.png) | ![İşler paneli](docs/ekran/tr_isler.png) |
 
 | Ne seçili / kopyalı | Menü |
 |---|---|
@@ -24,9 +29,9 @@ Windows'ta arka planda çalışır. Bir dosya seçip ya da bir link kopyalayıp 
 ## Kurulum
 1. [Python 3.10+](https://www.python.org/downloads/) kurun ("Add python.exe to PATH" kutusunu işaretleyin).
 2. Bu repoyu indirin (`git clone https://github.com/erencandamaroglu/firildak.git` ya da **Code → Download ZIP**).
-3. **`kur.bat`** dosyasına çift tıklayın.
+3. **`kurulum.bat`** dosyasına çift tıklayın.
 
-`kur.bat` şunları yapar:
+`kurulum.bat` şunları yapar:
 - proje klasöründe bir sanal ortam (`.venv`) oluşturur ve paketleri kurar,
 - ffmpeg yoksa winget ile kurmayı önerir,
 - Fırıldak'ı **Windows açılınca otomatik başlayacak** şekilde ayarlar,
@@ -50,6 +55,16 @@ Otomatik başlatmayı kapatmak için: tepsi simgesi → Ayarlar → "Windows aç
 
 Aynı sürücüde taşıma anında olur; diğer durumlarda ilerleme çubuğuyla kopyalanır ve iptal edilebilir. Hedefte aynı adda dosya varsa `ad (1)` olarak kaydedilir, hiçbir şeyin üzerine yazılmaz.
 
+## Kırp / özel boyut
+Resim menüsünde **Düzenle → Kırp / Boyut…** fareyle kırpma penceresini açar: hazır oranlar (1:1, 16:9, 9:16…), döndürme, çıktı boyutu ve format. Birden çok resim seçiliyse aynı kırpma ve ölçek hepsine uygulanabilir. Orijinal dosya değişmez.
+
+![Kırpma penceresi](docs/ekran/tr_kirpma.png)
+
+## Ayarlar ve arayüz dili
+Tepsi simgesine çift tıklayın ya da sağ tık → **Ayarlar…**. Arayüz Türkçe ve İngilizcedir; ilk açılışta Windows diline göre seçilir, **Arayüz dili** ile değiştirilebilir (Fırıldak kendini yeniden başlatır).
+
+![Ayarlar](docs/ekran/tr_ayarlar.png)
+
 ## Menü kullanımı
 - Fareyle bir dilimin üzerine gelince alt menü (dış halka) açılır, tıklayınca işlem başlar.
 - `1`–`9` tuşları dilim seçer, `Esc` kapatır, `Backspace` veya sağ tık alt menüyü kapatır.
@@ -71,13 +86,20 @@ Instagram ve Facebook'ta giriş gerektiren içerikler için Ayarlar → **Çerez
 ## Exe oluşturma
 ```
 pip install pyinstaller
-python build.py         # dist\Firildak\Firildak.exe  (ffmpeg dahil)
+python derle.py         # dist\Firildak\Firildak.exe  (ffmpeg dahil)
 ```
 
 ## Dosyalar
 - Ayarlar: `%APPDATA%\Firildak\settings.json`
 - Log: `%APPDATA%\Firildak\log.txt`
-- Yeni bir işlev eklemek için `app/actions/` altındaki ilgili modülün `build()` fonksiyonuna bir `Action` eklemek yeterli.
+- Yeni bir işlev eklemek için `firildak/eylemler/` altındaki ilgili modülün `kur()` işlevine bir `Eylem` eklemek yeterli. Görünen metinleri `_t('…')` ile yazıp İngilizcesini `firildak/ceviri_en.py`'ye ekleyin.
+- README görselleri örnek verilerle üretilir: `.venv\Scripts\python.exe tools\ekran_goruntusu.py tr docs\ekran` (İngilizce için `en`).
+
+## Testler
+```
+.venv\Scripts\python.exe -m unittest discover -s tests
+```
+Testler menü ağacını bir referansla karşılaştırır (`tests/veri/menu_referans.json`), eksik çevirileri, dosya işlemlerini ve pencereleri kontrol eder. Gerçek ayarlarınıza dokunmaz. Menüyü bilerek değiştirdiyseniz referansı `python tests\menu_dokumu.py` ile yenileyin.
 
 ## Lisans
 [MIT](LICENSE)

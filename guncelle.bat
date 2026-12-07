@@ -9,7 +9,7 @@ echo  ===  Fırıldak güncelleniyor  ===
 echo.
 if not exist ".venv\Scripts\python.exe" (
     echo Fırıldak henüz kurulmamış, kurulum başlatılıyor...
-    call kur.bat
+    call kurulum.bat
     goto :end
 )
 
@@ -37,7 +37,7 @@ echo [3/3] Paketler güncelleniyor ^(yt-dlp dahil^)...
 if errorlevel 1 echo [UYARI] Bazı paketler güncellenemedi.
 
 rem Otomatik başlatma kaydını bu klasöre göre tazele
-".venv\Scripts\python.exe" -c "from app.config import set_autostart, is_autostart_enabled; is_autostart_enabled() and set_autostart(True)"
+".venv\Scripts\python.exe" -c "from firildak.ayarlar import otomatik_baslatma_ayarla, otomatik_baslatma_acik_mi; otomatik_baslatma_acik_mi() and otomatik_baslatma_ayarla(True)"
 
 start "" ".venv\Scripts\pythonw.exe" "%~dp0main.py"
 echo.
