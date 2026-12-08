@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
-from ..araclar import ffmpeg_yolu
+from ..araclar import ffmpeg_gerekli, ffmpeg_yolu
 from ..ayarlar import ayarlar
 from ..ceviri import _t
 from ..isler import Gorev, GorevSonucu, Iptal
@@ -56,11 +56,17 @@ def _hata_temizle(hata: Exception) -> str:
     return mesaj[:700]
 
 
+# ffmpeg olmadan çalışamayan kipler (videolar ffmpeg yoksa tek dosyalık biçime düşer)
+FFMPEG_GEREKEN_KIPLER = {"mp3", "m4a", "kapak", "liste_mp3"}
+
+
 def indir(baglanti: str, kip: str, gorev: Gorev) -> GorevSonucu:
     """kip: en_iyi | 1080 | 720 | 480 | uyumlu | mp3 | m4a | kapak | liste_mp3 | liste_video"""
     from yt_dlp import YoutubeDL
     from yt_dlp.utils import DownloadCancelled, DownloadError
 
+    if kip in FFMPEG_GEREKEN_KIPLER:
+        ffmpeg_gerekli()  # yt-dlp'nin İngilizce hatası yerine indirmeden önce anlaşılır uyarı
     cikti_klasoru = Path(ayarlar.al("download_dir"))
     cikti_klasoru.mkdir(parents=True, exist_ok=True)
 

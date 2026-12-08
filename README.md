@@ -8,6 +8,12 @@ Türkçe | [English](README.en.md)
 
 Windows'ta arka planda çalışır. Bir dosya seçip ya da bir link kopyalayıp **sol Alt'a bir kez basınca** imlecin olduğu yerde dairesel bir menü açılır.
 
+| Kısayol | Açılan menü |
+|---|---|
+| **Alt** | Seçili dosyaya ya da panodaki linke/metne göre işlemler |
+| **Alt+Shift** | Sık kullandığınız programlar |
+| **Alt+Ctrl** | Sık kullandığınız klasörler |
+
 | | |
 |---|---|
 | ![Bir resim seçiliyken Dönüştür alt menüsü](docs/ekran/tr_menu_resim.png) | ![YouTube linki kopyalıyken kalite seçimi](docs/ekran/tr_menu_link.png) |
@@ -26,7 +32,19 @@ Windows'ta arka planda çalışır. Bir dosya seçip ya da bir link kopyalayıp 
 
 Çıktılar kaynak dosyanın yanına yazılır. Aynı adda dosya varsa `ad (1).uzanti` olur, hiçbir dosyanın üzerine yazılmaz. İndirmeler `İndirilenler\Firildak` klasörüne gider.
 
-## Kurulum
+## Taşınabilir sürüm (kurulumsuz)
+Python gerekmez.
+
+1. [Releases](https://github.com/erencandamaroglu/firildak/releases/latest) sayfasından `Firildak-<sürüm>-portable-win64.zip` dosyasını indirin.
+2. Zip'i yazılabilir bir klasöre çıkarın (ör. `Belgeler\Firildak` ya da bir USB bellek).
+3. `Firildak\Firildak.exe` dosyasını çalıştırın.
+
+- Ayarlar ve günlük exe'nin yanındaki `veri\` klasöründe tutulur; klasörü taşıyınca ayarlar da gelir. `portable.txt` dosyasını silerseniz `%APPDATA%\Firildak` kullanılır.
+- Windows açılınca başlatma ve Gezgin sağ tık komutları exe'nin o anki konumunu kaydeder. Klasörü taşıdıysanız programı bir kez yeni yerinden açmanız yeterli.
+- ffmpeg pakette yoktur. MP3/M4A indirirken gerekirse program winget ile kurmayı önerir.
+- Windows SmartScreen "tanınmayan uygulama" uyarısı verebilir (exe imzalı değil): **Ek bilgi → Yine de çalıştır**.
+
+## Kaynaktan kurulum
 1. [Python 3.10+](https://www.python.org/downloads/) kurun ("Add python.exe to PATH" kutusunu işaretleyin).
 2. Bu repoyu indirin (`git clone https://github.com/erencandamaroglu/firildak.git` ya da **Code → Download ZIP**).
 3. **`kurulum.bat`** dosyasına çift tıklayın.
@@ -55,6 +73,24 @@ Otomatik başlatmayı kapatmak için: tepsi simgesi → Ayarlar → "Windows aç
 
 Aynı sürücüde taşıma anında olur; diğer durumlarda ilerleme çubuğuyla kopyalanır ve iptal edilebilir. Hedefte aynı adda dosya varsa `ad (1)` olarak kaydedilir, hiçbir şeyin üzerine yazılmaz.
 
+## Programlar (Alt+Shift) ve klasörler (Alt+Ctrl)
+Tuşlara birlikte kısa basıp bırakın; menü imlecin olduğu yerde açılır.
+
+| | |
+|---|---|
+| ![Alt+Shift: programlar](docs/ekran/tr_menu_programlar.png) | ![Alt+Ctrl: klasörler](docs/ekran/tr_menu_klasorler.png) |
+
+- **Programlar:** tıklama açar, **Ctrl+tıklama yönetici olarak** açar. Program, kısayol (`.lnk`) ya da herhangi bir dosya eklenebilir.
+- **Klasörler:** Gezgin öndeyse klasör **aynı pencerede** açılır (Ctrl+tıklama: yeni pencere). Gezgin değilse yeni pencere açılır.
+- **Program ekleme:** Alt+Shift → **Ekle…** Başlat menüsündeki tüm uygulamaları (Mağaza uygulamaları dahil) aranabilir bir listede açar; örneğin "photoshop" yazıp seçin.
+- **Gezgin sağ tık:** bir programa/kısayola sağ tıklayıp **Fırıldak programlarına ekle**, bir klasöre ya da klasörün boş alanına sağ tıklayıp **Fırıldak klasörlerine ekle**. Windows 11'de bu komutlar **Daha fazla seçenek göster** menüsündedir (Shift+sağ tık doğrudan açar). Ayarlar → Genel'den kapatılabilir; kapatınca kayıt defterinden silinir.
+- Başlat menüsü aramasındaki sağ tık menüsüne Windows ekleme izni vermez. Oradaki **Dosya konumunu aç** kısayolu Gezgin'de seçili açar; sonra sağ tık → Fırıldak'a ekle ya da Alt+Shift → Ekle.
+- Gezgin'de dosyaları/klasörü seçip menüden **Ekle** de çalışır. Hiçbir şey seçili değilse Alt+Ctrl → Ekle o an açık klasörü ekler. Ayarlar → **Programlar** / **Klasörler** sekmesine sürükleyip bırakarak da eklenebilir. Sıralama ve yeniden adlandırma oradan yapılır.
+- 12'den fazla kayıt varsa fazlası **Diğer** dilimine girer.
+- Windows'ta klavye dili Alt+Shift ile değişiyorsa bu kısayol onun yerine geçer. İstemezseniz Ayarlar → Genel'den Alt+Shift'i ya da Alt+Ctrl'yi kapatabilirsiniz.
+
+![Ayarlar: Programlar sekmesi](docs/ekran/tr_ayarlar_programlar.png)
+
 ## Kırp / özel boyut
 Resim menüsünde **Düzenle → Kırp / Boyut…** fareyle kırpma penceresini açar: hazır oranlar (1:1, 16:9, 9:16…), döndürme, çıktı boyutu ve format. Birden çok resim seçiliyse aynı kırpma ve ölçek hepsine uygulanabilir. Orijinal dosya değişmez.
 
@@ -68,7 +104,7 @@ Tepsi simgesine çift tıklayın ya da sağ tık → **Ayarlar…**. Arayüz Tü
 ## Menü kullanımı
 - Fareyle bir dilimin üzerine gelince alt menü (dış halka) açılır, tıklayınca işlem başlar.
 - `1`–`9` tuşları dilim seçer, `Esc` kapatır, `Backspace` veya sağ tık alt menüyü kapatır.
-- Alt+Tab, Alt+F4, AltGr (`@`, `€`) gibi kombinasyonlar normal çalışır. Sadece sol Alt'a tek başına kısa basış menüyü açar.
+- Alt+Tab, Alt+F4, Ctrl+Alt+Del, AltGr (`@`, `€`) gibi kombinasyonlar normal çalışır. Menüler yalnızca sol Alt'a tek başına (ya da Shift/Ctrl ile birlikte) kısa basıp **başka tuşa basmadan** bırakınca açılır.
 - Tam ekran uygulamalarda (oyun, tam ekran video) menü açılmaz. Bu davranış ayarlardan kapatılabilir.
 
 ## Elle çalıştırma (geliştiriciler için)
@@ -77,7 +113,7 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\pythonw main.py      # çalışanı kapatmak için: main.py --quit
 ```
-ffmpeg gereklidir. PATH'te olmalı ya da Ayarlar'dan `ffmpeg.exe` seçilmelidir.
+Ses dönüştürme ve MP3 indirme için ffmpeg gereklidir. Bulunamazsa Fırıldak winget ile kurmayı önerir (Ayarlar → ffmpeg → **Kur**; yönetici izni gerekmez). Elle kurduysanız PATH'e ekleyin ya da Ayarlar'dan `ffmpeg.exe` seçin.
 
 YouTube'da tüm kalitelerin gelmesi için bir JavaScript çalışma ortamı önerilir: `winget install DenoLand.Deno`. Bulunursa otomatik kullanılır.
 
@@ -87,6 +123,7 @@ Instagram ve Facebook'ta giriş gerektiren içerikler için Ayarlar → **Çerez
 ```
 pip install pyinstaller
 python derle.py         # dist\Firildak\Firildak.exe  (ffmpeg dahil)
+python derle.py --no-ffmpeg --zip   # taşınabilir zip: dist\Firildak-<sürüm>-portable-win64.zip
 ```
 
 ## Dosyalar
@@ -99,7 +136,7 @@ python derle.py         # dist\Firildak\Firildak.exe  (ffmpeg dahil)
 ```
 .venv\Scripts\python.exe -m unittest discover -s tests
 ```
-Testler menü ağacını bir referansla karşılaştırır (`tests/veri/menu_referans.json`), eksik çevirileri, dosya işlemlerini ve pencereleri kontrol eder. Gerçek ayarlarınıza dokunmaz. Menüyü bilerek değiştirdiyseniz referansı `python tests\menu_dokumu.py` ile yenileyin.
+Testler menü ağacını bir referansla karşılaştırır (`tests/veri/menu_referans.json`), eksik çevirileri, klavye kancasının kısayol algılamasını (sahte tuş olaylarıyla), dosya işlemlerini ve pencereleri kontrol eder. Gerçek ayarlarınıza dokunmaz. Menüyü bilerek değiştirdiyseniz referansı `python tests\menu_dokumu.py` ile yenileyin.
 
 ## Lisans
 [MIT](LICENSE)

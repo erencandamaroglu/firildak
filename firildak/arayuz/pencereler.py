@@ -9,8 +9,8 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
                              QFormLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
-                             QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSpinBox, QVBoxLayout,
-                             QWidget)
+                             QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSpinBox, QTabWidget,
+                             QVBoxLayout, QWidget)
 
 from .. import SURUM
 from ..araclar import ffmpeg_yolu, yolu_ac
@@ -82,14 +82,208 @@ class QrPenceresi(QDialog):
         QMessageBox.information(self, _t("QR kod"), _t("Kaydedildi:") + f"\n{cikti}")
 
 
+class _BirakmaListesi(QListWidget):
+    """Gezgin'den sürüklenen dosya/klasörleri kabul eden liste."""
+
+    def __init__(self, birakinca) -> None:
+        super().__init__()
+        self.birakinca = birakinca
+        self.setAcceptDrops(True)
+
+    def dragEnterEvent(self, olay) -> None:
+        if olay.mimeData().hasUrls():
+            olay.acceptProposedAction()
+        else:
+            super().dragEnterEvent(olay)
+
+    def dragMoveEvent(self, olay) -> None:
+        if olay.mimeData().hasUrls():
+            olay.acceptProposedAction()
+        else:
+            super().dragMoveEvent(olay)
+
+    def dropEvent(self, olay) -> None:
+        if olay.mimeData().hasUrls():
+            self.birakinca([u.toLocalFile() for u in olay.mimeData().urls() if u.isLocalFile()])
+            olay.acceptProposedAction()
+        else:
+            super().dropEvent(olay)
+
+
+def _programlari_sec(ust) -> list[tuple[str, str]]:
+    from .program_secici import ProgramSecici
+
+    pencere = ProgramSecici(ust)
+    return pencere.secilenler if pencere.exec() else []
+
+
+class KayitListesi(QWidget):
+    """Ad + yol kayıtlarından oluşan düzenlenebilir liste (Gönder hedefleri, programlar, klasörler).
+
+    Gezgin'den dosya/klasör sürükleyip bırakarak da eklenir.
+    """
+
+    def __init__(self, kayitlar: list[dict], klasor_mu: bool, ekle_basligi: str, ipucu: str = "",
+                 ad_bul=None, simgeli: bool = False, secici=None, ust=None) -> None:
+        """secici(ust) -> [(ad, yol)]: verilirse "Ekle…" dosya iletişim kutusu yerine onu açar."""
+        super().__init__(ust)
+        self.secici = secici
+        self.klasor_mu = klasor_mu
+        self.ekle_basligi = ekle_basligi
+        self.ad_bul = ad_bul or (lambda yol: Path(yol).name or str(yol))
+        self.simgeli = simgeli
+        dikey = QVBoxLayout(self)
+        dikey.setContentsMargins(0, 0, 0, 0)
+        self.liste = _BirakmaListesi(self.yollari_ekle)
+        self.liste.setMinimumHeight(150)
+        self.liste.itemDoubleClicked.connect(lambda _o: self.adlandir())
+        for kayit in kayitlar or []:
+            self.oge_ekle(kayit.get("name", ""), kayit.get("path", ""))
+        dikey.addWidget(self.liste)
+
+        satir = QHBoxLayout()
+        for metin, islev in ((_t("Ekle…"), self.ekle), (_t("Yeniden adlandır"), self.adlandir),
+                             (_t("Sil"), self.sil), ("▲", lambda: self.tasi(-1)), ("▼", lambda: self.tasi(1))):
+            dugme = QPushButton(metin)
+            dugme.clicked.connect(islev)
+            satir.addWidget(dugme)
+        satir.addStretch(1)
+        dikey.addLayout(satir)
+        if ipucu:
+            etiket = QLabel(ipucu)
+            etiket.setStyleSheet("color: gray;")
+            etiket.setWordWrap(True)
+            dikey.addWidget(etiket)
+
+    # ------------------------------------------------------------ kayıtlar
+    def kayitlar(self) -> list[dict]:
+        return [self.liste.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.liste.count())]
+
+    def _var_mi(self, yol: str) -> bool:
+        return any(k["path"].lower() == yol.lower() for k in self.kayitlar())
+
+    def _gecerli_mi(self, yol: str) -> bool:
+        if yol.lower().startswith("shell:"):  # mağaza uygulaması
+            return not self.klasor_mu
+        return Path(yol).is_dir() if self.klasor_mu else Path(yol).exists()
+
+    def oge_ekle(self, ad: str, yol: str, sira: int | None = None) -> None:
+        oge = QListWidgetItem(f"{ad}    —    {yol}" + ("" if self._gecerli_mi(yol) else "   " + _t("(bulunamadı)")))
+        oge.setData(Qt.ItemDataRole.UserRole, {"name": ad, "path": yol})
+        oge.setToolTip(yol)
+        if self.simgeli:
+            from ..eylemler.kisayollar import program_simgesi
+
+            simge = program_simgesi(Path(yol))
+            if simge is not None:
+                oge.setIcon(simge)
+        if sira is None:
+            self.liste.addItem(oge)
+        else:
+            self.liste.insertItem(sira, oge)
+
+    def yollari_ekle(self, yollar: list[str]) -> int:
+        eklenen = 0
+        for yol in yollar:
+            yol = str(Path(yol))
+            if not self._gecerli_mi(yol) or self._var_mi(yol):
+                continue
+            if self.klasor_mu != Path(yol).is_dir():
+                continue
+            self.oge_ekle(self.ad_bul(Path(yol)), yol)
+            eklenen += 1
+        if eklenen:
+            self.liste.setCurrentRow(self.liste.count() - 1)
+        return eklenen
+
+    # ------------------------------------------------------------ düğmeler
+    def ekle(self) -> None:
+        if self.secici is not None:
+            for ad, yol in self.secici(self):
+                if not self._var_mi(yol):
+                    self.oge_ekle(ad, yol)
+                    self.liste.setCurrentRow(self.liste.count() - 1)
+            return
+        if self.klasor_mu:
+            klasor = QFileDialog.getExistingDirectory(self, self.ekle_basligi, str(Path.home()))
+            yollar = [klasor] if klasor else []
+        else:
+            yollar, _ = QFileDialog.getOpenFileNames(
+                self, self.ekle_basligi, str(Path.home() / "Desktop"),
+                _t("Programlar ve kısayollar") + " (*.exe *.lnk *.bat *.cmd *.url *.msc);;"
+                + _t("Tüm dosyalar") + " (*)")
+        if yollar and not self.yollari_ekle(yollar):
+            QMessageBox.information(self, self.ekle_basligi, _t("Bu klasör zaten listede.") if self.klasor_mu
+                                    else _t("Bu dosya zaten listede."))
+
+    def adlandir(self) -> None:
+        oge = self.liste.currentItem()
+        if not oge:
+            return
+        veri = oge.data(Qt.ItemDataRole.UserRole)
+        ad, tamam = QInputDialog.getText(self, _t("Yeniden adlandır"), _t("Menüde görünecek ad:"),
+                                         text=veri["name"])
+        if tamam and ad.strip():
+            sira = self.liste.row(oge)
+            self.liste.takeItem(sira)
+            self.oge_ekle(ad.strip(), veri["path"], sira)
+            self.liste.setCurrentRow(sira)
+
+    def sil(self) -> None:
+        sira = self.liste.currentRow()
+        if sira >= 0:
+            self.liste.takeItem(sira)
+
+    def tasi(self, fark: int) -> None:
+        sira = self.liste.currentRow()
+        yeni = sira + fark
+        if sira < 0 or not 0 <= yeni < self.liste.count():
+            return
+        oge = self.liste.takeItem(sira)
+        self.liste.insertItem(yeni, oge)
+        self.liste.setCurrentRow(yeni)
+
+
 class AyarlarPenceresi(QDialog):
-    def __init__(self, ust=None) -> None:
+    SEKMELER = ("genel", "hedefler", "programlar", "klasorler")
+
+    def __init__(self, ust=None, ffmpeg_kurucu=None) -> None:
         super().__init__(ust)
         self.dil_degisti = False  # kaydedilince arayüz dili değiştiyse program yeniden başlar
+        self.ffmpeg_kurucu = ffmpeg_kurucu
         self.setWindowTitle(_t("Fırıldak ayarları"))
         self.setWindowIcon(uygulama_simgesi())
-        self.setMinimumWidth(520)
-        form = QFormLayout()
+        self.setMinimumWidth(560)
+
+        self.sekmeler = QTabWidget()
+        self.sekmeler.addTab(self._genel_kur(), _t("Genel"))
+        self.sekmeler.addTab(self._hedefleri_kur(), _t("Gönder hedefleri"))
+        self.sekmeler.addTab(self._programlari_kur(), _t("Programlar"))
+        self.sekmeler.addTab(self._klasorleri_kur(), _t("Klasörler"))
+
+        dugmeler = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        dugmeler.button(QDialogButtonBox.StandardButton.Save).setText(_t("Kaydet"))
+        dugmeler.button(QDialogButtonBox.StandardButton.Cancel).setText(_t("Vazgeç"))
+        dugmeler.accepted.connect(self._kaydet)
+        dugmeler.rejected.connect(self.reject)
+
+        duzen = QVBoxLayout(self)
+        duzen.addWidget(self.sekmeler)
+        bilgi = QLabel(_t("Fırıldak {surum} · Alt: dosya/link menüsü · Alt+Shift: programlar · Alt+Ctrl: klasörler",
+                          surum=SURUM))
+        bilgi.setStyleSheet("color: gray;")
+        bilgi.setWordWrap(True)
+        duzen.addWidget(bilgi)
+        duzen.addWidget(dugmeler)
+
+    def sekme_ac(self, ad: str) -> None:
+        if ad in self.SEKMELER:
+            self.sekmeler.setCurrentIndex(self.SEKMELER.index(ad))
+
+    # ------------------------------------------------------------ Genel
+    def _genel_kur(self) -> QWidget:
+        sayfa = QWidget()
+        form = QFormLayout(sayfa)
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.DontWrapRows)
 
         self.otomatik_baslat = QCheckBox(_t("Windows açılınca başlat"))
@@ -99,6 +293,19 @@ class AyarlarPenceresi(QDialog):
         self.etkin = QCheckBox(_t("Alt tuşu menüyü açsın"))
         self.etkin.setChecked(bool(ayarlar.al("enabled")))
         form.addRow(_t("Kısayol:"), self.etkin)
+        self.programlar_kisayolu = QCheckBox(_t("Alt+Shift programları açsın"))
+        self.programlar_kisayolu.setChecked(bool(ayarlar.al("programs_hotkey", True)))
+        self.programlar_kisayolu.setToolTip(_t("Windows'ta klavye dili Alt+Shift ile değişiyorsa bu kısayol onun "
+                                               "yerine geçer."))
+        form.addRow("", self.programlar_kisayolu)
+        self.klasorler_kisayolu = QCheckBox(_t("Alt+Ctrl klasörleri açsın"))
+        self.klasorler_kisayolu.setChecked(bool(ayarlar.al("folders_hotkey", True)))
+        form.addRow("", self.klasorler_kisayolu)
+        self.gezgin_menusu = QCheckBox(_t("Gezgin sağ tık menüsünde \"Fırıldak'a ekle\""))
+        self.gezgin_menusu.setChecked(bool(ayarlar.al("explorer_menu", True)))
+        self.gezgin_menusu.setToolTip(_t("Windows 11'de \"Daha fazla seçenek göster\" (Shift+sağ tık) menüsünde "
+                                         "görünür."))
+        form.addRow("", self.gezgin_menusu)
 
         self.alt_suresi = QSpinBox()
         self.alt_suresi.setRange(150, 1500)
@@ -132,7 +339,13 @@ class AyarlarPenceresi(QDialog):
         self.ffmpeg.setPlaceholderText(ffmpeg_yolu() or _t("bulunamadı — ffmpeg.exe yolunu seçin"))
         ffmpeg_sec = QPushButton(_t("Seç…"))
         ffmpeg_sec.clicked.connect(self._ffmpeg_sec)
-        form.addRow("ffmpeg.exe:", self._satir(self.ffmpeg, ffmpeg_sec))
+        bilesenler = [self.ffmpeg, ffmpeg_sec]
+        if self.ffmpeg_kurucu is not None and not ffmpeg_yolu():
+            kur = QPushButton(_t("Kur"))
+            kur.setToolTip(_t("ffmpeg'i winget ile kurar (yönetici izni gerekmez)."))
+            kur.clicked.connect(lambda: (kur.setEnabled(False), self.ffmpeg_kurucu()))
+            bilesenler.append(kur)
+        form.addRow("ffmpeg.exe:", self._satir(*bilesenler))
 
         self.jpg_kalitesi = QSpinBox()
         self.jpg_kalitesi.setRange(40, 100)
@@ -155,104 +368,52 @@ class AyarlarPenceresi(QDialog):
         self.indirince_ac = QCheckBox(_t("İndirme bitince klasörü aç"))
         self.indirince_ac.setChecked(bool(ayarlar.al("open_folder_after_download")))
         form.addRow("", self.indirince_ac)
+        return sayfa
 
-        hedef_kutusu = self._hedefleri_kur()
-
-        dugmeler = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
-        dugmeler.button(QDialogButtonBox.StandardButton.Save).setText(_t("Kaydet"))
-        dugmeler.button(QDialogButtonBox.StandardButton.Cancel).setText(_t("Vazgeç"))
-        dugmeler.accepted.connect(self._kaydet)
-        dugmeler.rejected.connect(self.reject)
-
-        duzen = QVBoxLayout(self)
-        duzen.addLayout(form)
-        duzen.addWidget(hedef_kutusu)
-        bilgi = QLabel(_t("Fırıldak {surum} · Dosya seçip ya da link kopyalayıp sol Alt'a bir kez basın.",
-                          surum=SURUM))
-        bilgi.setStyleSheet("color: gray;")
-        bilgi.setWordWrap(True)
-        duzen.addWidget(bilgi)
-        duzen.addWidget(dugmeler)
-
-    # ------------------------------------------------------------ Gönder hedefleri
-    def _hedefleri_kur(self) -> QGroupBox:
-        kutu = QGroupBox(_t("Gönder hedefleri (toplu seçip Alt → Gönder)"))
-        dikey = QVBoxLayout(kutu)
+    # ------------------------------------------------------------ listeler
+    def _hedefleri_kur(self) -> QWidget:
+        sayfa = QWidget()
+        dikey = QVBoxLayout(sayfa)
+        dikey.addWidget(QLabel(_t("Toplu seçip Alt → Gönder ile bu klasörlere taşıyın ya da kopyalayın.")))
         self.gonderme_kipi = QComboBox()
         self.gonderme_kipi.addItem(_t("Tıklayınca taşı, Ctrl+tıklayınca kopyala"), "move")
         self.gonderme_kipi.addItem(_t("Tıklayınca kopyala, Ctrl+tıklayınca taşı"), "copy")
         self.gonderme_kipi.setCurrentIndex(
             max(0, self.gonderme_kipi.findData(ayarlar.al("send_default", "move"))))
         dikey.addWidget(self.gonderme_kipi)
+        self.hedefler = KayitListesi(
+            ayarlar.al("destinations") or [], klasor_mu=True, ekle_basligi=_t("Hedef klasör"),
+            ipucu=_t("İpucu: Gezgin'de bir klasör seçip Alt → \"Hedef yap\" ile de ekleyebilirsiniz."))
+        dikey.addWidget(self.hedefler)
+        return sayfa
 
-        self.hedef_listesi = QListWidget()
-        self.hedef_listesi.setMinimumHeight(120)
-        self.hedef_listesi.itemDoubleClicked.connect(lambda _o: self._hedefi_adlandir())
-        for kayit in ayarlar.al("destinations") or []:
-            self._hedef_ogesi(kayit.get("name", ""), kayit.get("path", ""))
-        dikey.addWidget(self.hedef_listesi)
+    def _programlari_kur(self) -> QWidget:
+        from ..eylemler.kisayollar import program_adi
 
-        satir = QHBoxLayout()
-        for metin, islev in ((_t("Ekle…"), self._hedef_ekle), (_t("Yeniden adlandır"), self._hedefi_adlandir),
-                             (_t("Sil"), self._hedefi_sil), ("▲", lambda: self._hedefi_tasi(-1)),
-                             ("▼", lambda: self._hedefi_tasi(1))):
-            dugme = QPushButton(metin)
-            dugme.clicked.connect(islev)
-            satir.addWidget(dugme)
-        satir.addStretch(1)
-        dikey.addLayout(satir)
-        ipucu = QLabel(_t("İpucu: Gezgin'de bir klasör seçip Alt → \"Hedef yap\" ile de ekleyebilirsiniz."))
-        ipucu.setStyleSheet("color: gray;")
-        ipucu.setWordWrap(True)
-        dikey.addWidget(ipucu)
-        return kutu
+        sayfa = QWidget()
+        dikey = QVBoxLayout(sayfa)
+        dikey.addWidget(QLabel(_t("Alt+Shift'e kısa basınca bu programlar dairesel menüde açılır.")))
+        self.programlar = KayitListesi(
+            ayarlar.al("favorite_programs") or [], klasor_mu=False, ekle_basligi=_t("Eklenecek programlar"),
+            ipucu=_t("\"Ekle…\" Başlat menüsündeki uygulamaları arayarak seçtirir. Gezgin'den buraya sürükleyip "
+                     "bırakabilir, dosyaya sağ tıklayıp \"Fırıldak programlarına ekle\" diyebilir ya da dosyaları "
+                     "seçip Alt+Shift → Ekle diyebilirsiniz. Menüde Ctrl+tıklama yönetici olarak açar."),
+            ad_bul=program_adi, simgeli=True, secici=_programlari_sec)
+        dikey.addWidget(self.programlar)
+        return sayfa
 
-    def _hedef_ogesi(self, ad: str, yol: str) -> None:
-        var = Path(yol).is_dir()
-        oge = QListWidgetItem(f"{ad}    —    {yol}" + ("" if var else "   " + _t("(bulunamadı)")))
-        oge.setData(Qt.ItemDataRole.UserRole, {"name": ad, "path": yol})
-        oge.setToolTip(yol)
-        self.hedef_listesi.addItem(oge)
-
-    def _hedef_ekle(self) -> None:
-        klasor = QFileDialog.getExistingDirectory(self, _t("Hedef klasör"), str(Path.home()))
-        if not klasor:
-            return
-        klasor = str(Path(klasor))
-        if any(self.hedef_listesi.item(i).data(Qt.ItemDataRole.UserRole)["path"].lower() == klasor.lower()
-               for i in range(self.hedef_listesi.count())):
-            QMessageBox.information(self, _t("Hedef"), _t("Bu klasör zaten listede."))
-            return
-        self._hedef_ogesi(Path(klasor).name or klasor, klasor)
-        self.hedef_listesi.setCurrentRow(self.hedef_listesi.count() - 1)
-
-    def _hedefi_adlandir(self) -> None:
-        oge = self.hedef_listesi.currentItem()
-        if not oge:
-            return
-        veri = oge.data(Qt.ItemDataRole.UserRole)
-        ad, tamam = QInputDialog.getText(self, _t("Yeniden adlandır"), _t("Menüde görünecek ad:"),
-                                         text=veri["name"])
-        if tamam and ad.strip():
-            sira = self.hedef_listesi.row(oge)
-            self.hedef_listesi.takeItem(sira)
-            self._hedef_ogesi(ad.strip(), veri["path"])
-            self.hedef_listesi.insertItem(sira, self.hedef_listesi.takeItem(self.hedef_listesi.count() - 1))
-            self.hedef_listesi.setCurrentRow(sira)
-
-    def _hedefi_sil(self) -> None:
-        sira = self.hedef_listesi.currentRow()
-        if sira >= 0:
-            self.hedef_listesi.takeItem(sira)
-
-    def _hedefi_tasi(self, fark: int) -> None:
-        sira = self.hedef_listesi.currentRow()
-        yeni = sira + fark
-        if sira < 0 or not 0 <= yeni < self.hedef_listesi.count():
-            return
-        oge = self.hedef_listesi.takeItem(sira)
-        self.hedef_listesi.insertItem(yeni, oge)
-        self.hedef_listesi.setCurrentRow(yeni)
+    def _klasorleri_kur(self) -> QWidget:
+        sayfa = QWidget()
+        dikey = QVBoxLayout(sayfa)
+        dikey.addWidget(QLabel(_t("Alt+Ctrl'ye kısa basınca bu klasörler dairesel menüde açılır.")))
+        self.klasorler = KayitListesi(
+            ayarlar.al("favorite_folders") or [], klasor_mu=True,
+            ekle_basligi=_t("Sık kullanılanlara eklenecek klasör"),
+            ipucu=_t("Gezgin açıkken seçilen klasör aynı pencerede açılır (Ctrl+tıklama: yeni pencere). Eklemek "
+                     "için klasöre sağ tıklayıp \"Fırıldak klasörlerine ekle\" deyin, Gezgin'de Alt+Ctrl → Ekle "
+                     "deyin ya da klasörü buraya sürükleyin."))
+        dikey.addWidget(self.klasorler)
+        return sayfa
 
     @staticmethod
     def _satir(*bilesenler) -> QWidget:
@@ -278,6 +439,9 @@ class AyarlarPenceresi(QDialog):
         self.dil_degisti = (self.dil.currentData() or "") != (ayarlar.al("language") or "")
         ayarlar.veri.update({
             "enabled": self.etkin.isChecked(),
+            "programs_hotkey": self.programlar_kisayolu.isChecked(),
+            "folders_hotkey": self.klasorler_kisayolu.isChecked(),
+            "explorer_menu": self.gezgin_menusu.isChecked(),
             "alt_tap_max_ms": self.alt_suresi.value(),
             "skip_fullscreen": self.tam_ekrani_atla.isChecked(),
             "download_dir": self.indirme_klasoru.text().strip() or ayarlar.al("download_dir"),
@@ -288,8 +452,9 @@ class AyarlarPenceresi(QDialog):
             "language": self.dil.currentData() or "",
             "open_folder_after_download": self.indirince_ac.isChecked(),
             "send_default": self.gonderme_kipi.currentData(),
-            "destinations": [self.hedef_listesi.item(i).data(Qt.ItemDataRole.UserRole)
-                             for i in range(self.hedef_listesi.count())],
+            "destinations": self.hedefler.kayitlar(),
+            "favorite_programs": self.programlar.kayitlar(),
+            "favorite_folders": self.klasorler.kayitlar(),
         })
         ayarlar.kaydet()
         try:

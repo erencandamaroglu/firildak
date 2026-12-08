@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import math
 
-from PyQt6.QtCore import QEasingCurve, QEvent, QPoint, QPointF, QRectF, Qt, QTimer, QVariantAnimation, pyqtSignal
+from PyQt6.QtCore import (QEasingCurve, QEvent, QPoint, QPointF, QRectF, QSize, Qt, QTimer, QVariantAnimation,
+                          pyqtSignal)
 from PyQt6.QtGui import (QBrush, QColor, QCursor, QFont, QFontMetrics, QGuiApplication, QKeyEvent,
                          QPainter, QPainterPath, QPen, QRadialGradient)
 from PyQt6.QtWidgets import QWidget
@@ -400,10 +401,17 @@ class DaireMenu(QWidget):
         olcu = QFontMetrics(yazi_tipi)
         satirlar = [olcu.elidedText(s, Qt.TextElideMode.ElideRight, int(genislik)) for s in oge.etiket.split("\n")]
         satir_yuksekligi = olcu.height()
-        simge_yuksekligi = 24 if oge.simge else 0
+        simge_yuksekligi = 24 if (oge.simge or oge.resim is not None) else 0
         toplam = simge_yuksekligi + satir_yuksekligi * len(satirlar)
         y = nokta.y() - toplam / 2.0
-        if oge.simge:
+        if oge.resim is not None:  # program simgesi (QIcon)
+            boyut = 26
+            oran = self.devicePixelRatioF() or 1.0
+            resim = oge.resim.pixmap(QSize(boyut, boyut), oran)
+            p.drawPixmap(QRectF(nokta.x() - boyut / 2.0, y - 1, boyut, boyut), resim,
+                         QRectF(0, 0, resim.width(), resim.height()))
+            y += simge_yuksekligi
+        elif oge.simge:
             p.setFont(self.simge_yazi_tipi)
             p.setPen(on_renk)
             p.drawText(QRectF(nokta.x() - 20, y - 2, 40, simge_yuksekligi + 4), Qt.AlignmentFlag.AlignCenter,

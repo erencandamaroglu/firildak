@@ -1,5 +1,7 @@
 """Ayarlar: %APPDATA%\\Firildak\\settings.json ve Windows ile başlatma.
 
+Taşınabilir sürümde (exe'nin yanında portable.txt) ayarlar exe'nin yanındaki veri\\ klasöründedir.
+
 settings.json anahtarları mevcut kurulumlarla uyum için İngilizce kalır.
 """
 from __future__ import annotations
@@ -15,7 +17,28 @@ from . import UYGULAMA_ADI
 
 log = logging.getLogger(__name__)
 
-APPDATA_KLASORU = Path(os.environ.get("APPDATA", Path.home())) / UYGULAMA_ADI
+TASINABILIR_ISARETI = "portable.txt"  # exe'nin yanında varsa ayarlar exe'nin yanındaki "veri" klasörüne yazılır
+
+
+def _tasinabilir_klasor() -> Path | None:
+    """Taşınabilir sürümde (paketlenmiş exe + portable.txt) yazılabilir veri klasörü; yoksa None."""
+    if not getattr(sys, "frozen", False):
+        return None
+    exe_klasoru = Path(sys.executable).resolve().parent
+    if not (exe_klasoru / TASINABILIR_ISARETI).exists():
+        return None
+    klasor = exe_klasoru / "veri"
+    try:
+        klasor.mkdir(exist_ok=True)
+        deneme = klasor / ".yazma_denemesi"
+        deneme.write_bytes(b"")
+        deneme.unlink()
+    except OSError:  # salt okunur konum (ör. Program Files): %APPDATA% kullanılır
+        return None
+    return klasor
+
+
+APPDATA_KLASORU = _tasinabilir_klasor() or Path(os.environ.get("APPDATA", Path.home())) / UYGULAMA_ADI
 AYAR_DOSYASI = APPDATA_KLASORU / "settings.json"
 LOG_DOSYASI = APPDATA_KLASORU / "log.txt"
 
@@ -40,7 +63,12 @@ VARSAYILANLAR: dict = {
     "recent_jobs": [],
     "destinations": [],  # [{"name": ..., "path": ...}] Gönder menüsündeki kısayol klasörler
     "send_default": "move",  # tıklama: move | copy (Ctrl+tıklama diğeri)
+    "favorite_programs": [],  # [{"name": ..., "path": ...}] Alt+Shift menüsü
+    "favorite_folders": [],  # [{"name": ..., "path": ...}] Alt+Ctrl menüsü
+    "programs_hotkey": True,  # Alt+Shift programları açsın
+    "folders_hotkey": True,  # Alt+Ctrl klasörleri açsın
     "last_browse_dir": "",
+    "explorer_menu": True,  # Gezgin sağ tık menüsünde "Fırıldak'a ekle"
 }
 
 

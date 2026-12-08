@@ -1,9 +1,10 @@
-"""Sol Alt'a tek basışı algılayan düşük seviye klavye/fare kancası (hook).
+"""Sol Alt'a tek basışı ve Alt+Shift / Alt+Ctrl kısa basışlarını algılayan düşük seviye kanca.
 
-Alt'a basılıp başka bir tuşa/fare tuşuna basılmadan kısa süre içinde bırakılırsa
-`basilinca` çağrılır. Bu durumda gerçek Alt bırakma olayı engellenir ve yerine
-[maske tuşu basış, maske tuşu bırakış, Alt bırakış] enjekte edilir; böylece
-Windows bunu bir Alt kombinasyonu sanar ve pencerelerin menü çubuğu açılmaz.
+Kısayol tuşları (sol Alt, Shift, Ctrl) arada başka bir tuşa/fare tuşuna basılmadan kısa süre
+içinde bırakılırsa `basilinca(tur)` çağrılır (tur: ALT, ALT_SHIFT, ALT_CTRL). İlk bırakılan tuşun
+gerçek olayı engellenir ve yerine [maske tuşu basış, maske tuşu bırakış, tuş bırakış] enjekte
+edilir; böylece Windows bunu bir kombinasyon sanar: pencerelerin menü çubuğu açılmaz, Alt+Shift
+klavye dili kısayolu da tetiklenmez.
 """
 from __future__ import annotations
 
@@ -131,11 +132,25 @@ def _tus_girdisi(vk: int, birakma: bool) -> INPUT:
     return girdi
 
 
-def _maskeli_alt_birak() -> None:
+# Kısayol türleri
+ALT, ALT_SHIFT, ALT_CTRL = "alt", "alt_shift", "alt_ctrl"
+
+VK_MENU = 0x12
+VK_LSHIFT, VK_RSHIFT, VK_LCONTROL, VK_RCONTROL = 0xA0, 0xA1, 0xA2, 0xA3
+
+# izlenen tuşlar → kısa ad (sağ Alt izlenmez: AltGr ile karakter yazımı bozulmasın)
+IZLENEN_TUSLAR = {VK_LMENU: "alt", VK_LSHIFT: "shift", VK_RSHIFT: "shift", VK_SHIFT: "shift",
+                  VK_LCONTROL: "ctrl", VK_RCONTROL: "ctrl", VK_CONTROL: "ctrl"}
+KOMBINASYONLAR = {frozenset({"alt"}): ALT, frozenset({"alt", "shift"}): ALT_SHIFT,
+                  frozenset({"alt", "ctrl"}): ALT_CTRL}
+_GENEL_TUSLAR = ((VK_SHIFT, "shift"), (VK_CONTROL, "ctrl"), (VK_MENU, "alt"))
+
+
+def _maskeli_birak(vk: int) -> None:
     dizi = (INPUT * 3)(
         _tus_girdisi(VK_MASK, False),
         _tus_girdisi(VK_MASK, True),
-        _tus_girdisi(VK_LMENU, True),
+        _tus_girdisi(vk, True),
     )
     user32.SendInput(3, dizi, ctypes.sizeof(INPUT))
 
@@ -147,15 +162,16 @@ def _basili_mi(vk: int) -> bool:
 class AltBasisKancasi:
     """Kancayı ayrı bir iş parçacığında çalıştırır.
 
-    basilinca(): Alt'a tek basış algılandığında kanca iş parçacığından çağrılır; hızlı dönmeli.
-    islensin_mi(): False dönerse olay hiç işlenmez (duraklatma, tam ekran vb.).
+    basilinca(tur): kısayol algılandığında kanca iş parçacığından çağrılır; hızlı dönmeli.
+    islensin_mi(tur): False dönerse olay hiç işlenmez (duraklatma, tam ekran, kapalı kısayol).
+    en_uzun_ms(): Alt'a tek basışta izin verilen süre; iki tuşlu kısayollarda iki katı.
     """
 
     def __init__(
         self,
-        basilinca: Callable[[], None],
+        basilinca: Callable[[str], None],
         en_uzun_ms: Callable[[], int],
-        islensin_mi: Callable[[], bool] = lambda: True,
+        islensin_mi: Callable[[str], bool] = lambda tur: True,
     ) -> None:
         self.basilinca = basilinca
         self.en_uzun_ms = en_uzun_ms
@@ -164,9 +180,12 @@ class AltBasisKancasi:
         self._is_parcacigi_kimligi = 0
         self._klavye_kancasi = None
         self._fare_kancasi = None
-        # durum
-        self._alt_basili = False
-        self._kirli = False  # Alt basılıyken başka tuş/fare olayı geldi mi
+        # bir basış hareketinin durumu (ilk kısayol tuşu basılınca başlar, hepsi bırakılınca biter)
+        self._basili: set[int] = set()  # şu an basılı izlenen tuşlar (vk)
+        self._kombinasyon: set[str] = set()  # hareket boyunca basılan tuş adları
+        self._kirli = False  # arada başka tuş/fare olayı geldi mi
+        self._birakma_basladi = False
+        self._tur: str | None = None  # ilk bırakışta karar verilen kısayol
         self._basis_ani = 0.0
         # referansları canlı tut (çöp toplayıcı silmesin)
         self._klavye_islevi = HOOKPROC(self._klavye_geri_cagrisi)
@@ -223,38 +242,61 @@ class AltBasisKancasi:
         return user32.CallNextHookEx(None, n_code, w_param, l_param)
 
     def _tus_isle(self, vk: int, mesaj: int) -> bool:
+        """True dönerse gerçek tuş olayı engellenir."""
         basis = mesaj in (WM_KEYDOWN, WM_SYSKEYDOWN)
         birakis = mesaj in (WM_KEYUP, WM_SYSKEYUP)
+        ad = IZLENEN_TUSLAR.get(vk)
 
-        if vk == VK_LMENU:
-            if basis:
-                if not self._alt_basili:  # tuş tekrarlarını yok say
-                    self._alt_basili = True
-                    self._basis_ani = time.monotonic()
-                    # Ctrl/Shift/Win zaten basılıysa bu bir kombinasyondur
-                    self._kirli = any(_basili_mi(k) for k in (VK_CONTROL, VK_SHIFT, VK_LWIN, VK_RWIN))
-                return False
-            if birakis and self._alt_basili:
-                self._alt_basili = False
-                gecen_ms = (time.monotonic() - self._basis_ani) * 1000
-                if self._kirli or gecen_ms > self.en_uzun_ms():
-                    return False
-                if not self.islensin_mi():
-                    return False
-                _maskeli_alt_birak()
-                try:
-                    self.basilinca()
-                except Exception:
-                    log.exception("basilinca hatası")
-                return True
+        if ad is None:  # kısayol tuşu değil
+            if basis and self._basili:
+                self._kirli = True
             return False
 
-        if self._alt_basili and basis:
-            self._kirli = True
-        return False
+        if basis:
+            if vk in self._basili:  # tuş tekrarı
+                return False
+            if not self._basili:  # yeni hareket
+                self._kombinasyon = set()
+                self._birakma_basladi = False
+                self._tur = None
+                self._basis_ani = time.monotonic()
+                # Win ya da bizim görmediğimiz bir değiştirici tuş zaten basılıysa bu başka bir kombinasyondur
+                self._kirli = _basili_mi(VK_LWIN) or _basili_mi(VK_RWIN) or any(
+                    _basili_mi(genel) for genel, genel_ad in _GENEL_TUSLAR if genel_ad != ad)
+            elif self._birakma_basladi:  # bırakmaya başladıktan sonra yeniden basıldı
+                self._kirli = True
+            self._basili.add(vk)
+            self._kombinasyon.add(ad)
+            return False
+
+        if not birakis or vk not in self._basili:
+            return False
+        engelle = False
+        if not self._birakma_basladi:  # ilk bırakış: kısayol mu, karar ver
+            self._birakma_basladi = True
+            tur = KOMBINASYONLAR.get(frozenset(self._kombinasyon))
+            gecen_ms = (time.monotonic() - self._basis_ani) * 1000
+            sinir = self.en_uzun_ms() * (1 if tur == ALT else 2)
+            if not self._kirli and tur and gecen_ms <= sinir and self.islensin_mi(tur):
+                self._tur = tur
+                _maskeli_birak(vk)
+                engelle = True
+            else:
+                self._kirli = True
+        self._basili.discard(vk)
+        if not self._basili:  # hareket bitti
+            tur, temiz = self._tur, not self._kirli
+            self._tur = None
+            self._birakma_basladi = False
+            if tur and temiz:
+                try:
+                    self.basilinca(tur)
+                except Exception:
+                    log.exception("basilinca hatası")
+        return engelle
 
     def _fare_geri_cagrisi(self, n_code: int, w_param: int, l_param: int) -> int:
-        if n_code == 0 and self._alt_basili and w_param in (
+        if n_code == 0 and self._basili and w_param in (
             WM_LBUTTONDOWN,
             WM_RBUTTONDOWN,
             WM_MBUTTONDOWN,

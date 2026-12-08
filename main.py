@@ -15,6 +15,20 @@ from firildak.ayarlar import APPDATA_KLASORU, LOG_DOSYASI
 from firildak.sistem import uygulama_kimligi_ata
 
 SUNUCU_ADI = f"{UYGULAMA_ADI}-{getpass.getuser()}"
+EKLE_ONEKI = b"ekle\t"  # çalışan örneğe: programlara/klasörlere eklenecek yol
+
+
+def eklenecek_yol(argumanlar: list[str]) -> str:
+    """`--ekle <yol>` argümanı (yoksa boş)."""
+    if "--ekle" in argumanlar:
+        sira = argumanlar.index("--ekle") + 1
+        if sira < len(argumanlar):
+            # "C:\" gibi sürücü köklerinde sondaki \ tırnağı kaçırır: argüman C:" olarak gelir
+            yol = argumanlar[sira].strip().rstrip('"')
+            if len(yol) == 2 and yol[1] == ":":
+                yol += "\\"
+            return yol
+    return ""
 
 
 def gunlugu_kur() -> None:
@@ -87,7 +101,9 @@ def main() -> int:
 
     if "--yeniden" in sys.argv:  # dil değişikliği: eski örneğin kapanmasını bekle
         calisani_bekle(10)
-    if calisana_gonder(b"show"):
+    eklenecek = eklenecek_yol(sys.argv)  # Gezgin sağ tık → "Fırıldak'a ekle"
+    mesaj = EKLE_ONEKI + eklenecek.encode("utf-8") if eklenecek else b"show"
+    if calisana_gonder(mesaj):
         logging.info("Zaten çalışıyor, mevcut örneğe haber verildi.")
         return 0
 
@@ -106,15 +122,20 @@ def main() -> int:
         baglanti = sunucu.nextPendingConnection()
         if baglanti:
             def veri_geldi() -> None:
-                if bytes(baglanti.readAll()).strip() == b"quit":
+                veri = bytes(baglanti.readAll()).strip()
+                if veri == b"quit":
                     logging.info("Kapatma isteği alındı")
                     cekirdek.cikis(zorla=True)
+                elif veri.startswith(EKLE_ONEKI):
+                    cekirdek.kabuktan_ekle(veri[len(EKLE_ONEKI):].decode("utf-8", "replace"))
                 else:
                     cekirdek.ayarlari_ac()
 
             baglanti.readyRead.connect(veri_geldi)
 
     sunucu.newConnection.connect(baglanti_geldi)
+    if eklenecek:  # Fırıldak kapalıyken sağ tıktan açıldı
+        cekirdek.kabuktan_ekle(eklenecek)
     sys.excepthook = lambda t, d, iz: logging.critical("Yakalanmamış hata", exc_info=(t, d, iz))
     logging.info("%s başladı", UYGULAMA_BASLIGI)
     return uygulama.exec()

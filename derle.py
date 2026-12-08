@@ -2,6 +2,7 @@
 
 Kullanım:  python derle.py              (dist\\Firildak\\Firildak.exe)
            python derle.py --no-ffmpeg  (ffmpeg'i pakete koyma)
+           python derle.py --zip        (ayrıca dist\\Firildak-<sürüm>-portable-win64.zip)
 """
 from __future__ import annotations
 
@@ -36,6 +37,21 @@ def simge_olustur() -> None:
     print("simge:", SIMGE)
 
 
+# Kurulu olsa da Fırıldak'ın kullanmadığı, paketi büyüten modüller
+GEREKSIZ_MODULLER = ("numpy", "pymupdf4llm", "pymupdf.layout", "pymupdf_layout", "onnxruntime", "tkinter")
+# Paketten silinen dosyalar: PyMuPDF yapay zekâ modelleri, bağlama kitaplıkları, Qt yazılımsal OpenGL
+GEREKSIZ_DOSYALAR = ("*.onnx", "*.lib", "opengl32sw.dll")
+
+
+def gereksizleri_sil(dagitim: Path) -> None:
+    toplam = 0
+    for kalip in GEREKSIZ_DOSYALAR:
+        for dosya in dagitim.rglob(kalip):
+            toplam += dosya.stat().st_size
+            dosya.unlink()
+    print(f"gereksiz dosyalar silindi: {toplam / 1e6:.1f} MB")
+
+
 def derle(ffmpeg_dahil: bool) -> None:
     komut = [
         sys.executable, "-m", "PyInstaller", "main.py",
@@ -47,8 +63,11 @@ def derle(ffmpeg_dahil: bool) -> None:
         "--hidden-import", "win32com.client",
         "--hidden-import", "pythoncom",
     ]
+    for modul in GEREKSIZ_MODULLER:
+        komut += ["--exclude-module", modul]
     subprocess.run(komut, cwd=KOK, check=True)
     dagitim = KOK / "dist" / "Firildak"
+    gereksizleri_sil(dagitim)
     if ffmpeg_dahil:
         sys.path.insert(0, str(KOK))
         from firildak.araclar import ffmpeg_yolu, ffprobe_yolu
@@ -64,6 +83,37 @@ def derle(ffmpeg_dahil: bool) -> None:
     print("\nHazır:", dagitim / "Firildak.exe")
 
 
+TASINABILIR_NOTU = """Firildak - tasinabilir surum / portable version
+
+Bu dosya yanindayken ayarlar ve gunluk bu klasordeki "veri" klasorune yazilir.
+Silerseniz %APPDATA%\\Firildak kullanilir.
+
+While this file is next to Firildak.exe, settings and the log are kept in the "veri" folder here.
+Delete it to use %APPDATA%\\Firildak instead.
+"""
+
+
+def zip_olustur() -> Path:
+    """dist\\Firildak klasörünü portable.txt ile birlikte tek zip yapar (kurulum gerektirmez)."""
+    import zipfile
+
+    sys.path.insert(0, str(KOK))
+    from firildak import SURUM
+    from firildak.ayarlar import TASINABILIR_ISARETI
+
+    dagitim = KOK / "dist" / "Firildak"
+    (dagitim / TASINABILIR_ISARETI).write_text(TASINABILIR_NOTU, encoding="utf-8")
+    hedef = KOK / "dist" / f"Firildak-{SURUM}-portable-win64.zip"
+    with zipfile.ZipFile(hedef, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as arsiv:
+        for dosya in sorted(dagitim.rglob("*")):
+            if dosya.is_file() and "veri" not in dosya.relative_to(dagitim).parts[:1]:
+                arsiv.write(dosya, Path("Firildak") / dosya.relative_to(dagitim))
+    print("zip:", hedef, f"{hedef.stat().st_size / 1e6:.1f} MB")
+    return hedef
+
+
 if __name__ == "__main__":
     simge_olustur()
     derle(ffmpeg_dahil="--no-ffmpeg" not in sys.argv)
+    if "--zip" in sys.argv:
+        zip_olustur()

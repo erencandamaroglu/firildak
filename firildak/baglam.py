@@ -64,6 +64,7 @@ class Baglam:
     metin: str = ""
     pencere: int = 0
     kaynak: str = ""  # gezgin | masaustu | pano
+    klasor: Path | None = None  # ön plandaki Gezgin penceresinde açık klasör (istenirse doldurulur)
 
     @property
     def platform(self) -> tuple[str, str, str]:
@@ -166,27 +167,10 @@ def gezgin_secimi(pencere: int) -> tuple[list[Path], str]:
             log.exception("Masaüstü seçimi okunamadı")
             return [], ""
 
-    # Gezgin: aynı HWND'ye sahip birden çok sekme olabilir (Windows 11)
-    adaylar = []
-    for p in pencereler:
-        try:
-            if int(p.HWND) == pencere:
-                adaylar.append(p)
-        except Exception:
-            continue
-    if not adaylar:
+    sekmeler = _gezgin_sekmeleri(pencereler, pencere)
+    if not sekmeler:
         return [], ""
-    if len(adaylar) > 1:
-        baslik = pencere_metni(pencere)
-        for p in adaylar:
-            try:
-                ad = p.Document.Folder.Title
-                if ad and baslik.startswith(ad):
-                    adaylar = [p]
-                    break
-            except Exception:
-                continue
-    for p in adaylar:
+    for p in sekmeler:
         try:
             yollar = _ogeleri_yollara(p.Document.SelectedItems())
             if yollar:
@@ -196,21 +180,90 @@ def gezgin_secimi(pencere: int) -> tuple[list[Path], str]:
     return [], "gezgin"
 
 
-def kabuk_baglamini_coz(pencere: int) -> Baglam:
-    """İşçi iş parçacığında çalışır: sadece Gezgin/masaüstü kısmını çözer."""
+def _gezgin_sekmeleri(pencereler, pencere: int) -> list:
+    """Verilen HWND'nin Gezgin sekmeleri; birden çok sekme varsa (Windows 11) önce etkin olan."""
+    adaylar = []
+    for p in pencereler:
+        try:
+            if int(p.HWND) == pencere:
+                adaylar.append(p)
+        except Exception:
+            continue
+    if len(adaylar) > 1:
+        baslik = pencere_metni(pencere)
+        for p in adaylar:
+            try:
+                ad = p.Document.Folder.Title
+                if ad and baslik.startswith(ad):
+                    return [p]
+            except Exception:
+                continue
+    return adaylar
+
+
+def _gezgin_sekmesi(pencere: int):
+    """Ön plandaki Gezgin penceresinin etkin sekmesi (COM nesnesi) ya da None."""
+    pencere = user32.GetAncestor(pencere, 2) or pencere
+    if not pencere or sinif_adi(pencere) not in GEZGIN_SINIFLARI:
+        return None
+    import win32com.client
+
+    sekmeler = _gezgin_sekmeleri(win32com.client.Dispatch("Shell.Application").Windows(), pencere)
+    return sekmeler[0] if sekmeler else None
+
+
+def gezgin_klasoru(pencere: int) -> Path | None:
+    """Gezgin penceresinde açık olan klasör (dosya sistemi dışı konumlarda None). COM gerekir."""
+    try:
+        sekme = _gezgin_sekmesi(pencere)
+        yol = sekme.Document.Folder.Self.Path if sekme is not None else ""
+    except Exception:
+        log.exception("Gezgin klasörü okunamadı")
+        return None
+    return Path(yol) if yol and Path(yol).is_dir() else None
+
+
+def gezgini_yonlendir(pencere: int, klasor: Path) -> bool:
+    """Gezgin penceresini (etkin sekmesini) başka klasöre götürür; olmazsa False.
+
+    Kendi iş parçacığında COM'u açıp kapatır.
+    """
     import pythoncom
 
     pythoncom.CoInitialize()
     try:
+        sekme = _gezgin_sekmesi(pencere)
+        if sekme is None:
+            return False
+        sekme.Navigate2(str(klasor))
+        return True
+    except Exception:
+        log.exception("Gezgin yönlendirilemedi")
+        return False
+    finally:
+        pythoncom.CoUninitialize()
+
+
+def kabuk_baglamini_coz(pencere: int, klasor_de: bool = False) -> Baglam:
+    """İşçi iş parçacığında çalışır: sadece Gezgin/masaüstü kısmını çözer.
+
+    klasor_de=True: Gezgin'de açık klasörü de okur (Baglam.klasor).
+    """
+    import pythoncom
+
+    pythoncom.CoInitialize()
+    klasor = None
+    try:
         dosyalar, kaynak = gezgin_secimi(pencere)
+        if klasor_de and kaynak == "gezgin":
+            klasor = gezgin_klasoru(pencere)
     except Exception:
         log.exception("Seçim okunamadı")
         dosyalar, kaynak = [], ""
     finally:
         pythoncom.CoUninitialize()
-    if dosyalar:
-        return Baglam(tur=DOSYALAR, dosyalar=dosyalar, pencere=pencere, kaynak=kaynak)
-    return Baglam(tur=YOK, pencere=pencere, kaynak=kaynak)
+    tur = DOSYALAR if dosyalar else YOK
+    return Baglam(tur=tur, dosyalar=dosyalar, pencere=pencere, kaynak=kaynak, klasor=klasor)
 
 
 def panodan_doldur(baglam: Baglam) -> Baglam:

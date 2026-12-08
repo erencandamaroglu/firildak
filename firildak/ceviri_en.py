@@ -37,8 +37,6 @@ INGILIZCE: dict[str, str] = {
     "Henüz bir iş yok. Bir dosya seçip Alt'a basın.": "No jobs yet. Select a file and press Alt.",
     "Tamamlandı": "Done",
     "İptal edildi": "Cancelled",
-    "ffmpeg bulunamadı. Ayarlardan ffmpeg.exe yolunu belirtin veya PATH'e ekleyin.":
-        "ffmpeg was not found. Set the path to ffmpeg.exe in Settings or add it to PATH.",
     "ffmpeg hata verdi:": "ffmpeg reported an error:",
 
     # QR penceresi
@@ -87,9 +85,6 @@ INGILIZCE: dict[str, str] = {
     "Değiştirince Fırıldak yeniden başlar.": "Fırıldak restarts when this is changed.",
     "İndirme bitince klasörü aç": "Open the folder when a download finishes",
     "Vazgeç": "Cancel",
-    "Fırıldak {surum} · Dosya seçip ya da link kopyalayıp sol Alt'a bir kez basın.":
-        "Fırıldak {surum} · Select a file or copy a link, then tap the left Alt key once.",
-    "Gönder hedefleri (toplu seçip Alt → Gönder)": "Send targets (select files, then Alt → Send)",
     "Tıklayınca taşı, Ctrl+tıklayınca kopyala": "Click moves, Ctrl+click copies",
     "Tıklayınca kopyala, Ctrl+tıklayınca taşı": "Click copies, Ctrl+click moves",
     "Ekle…": "Add…",
@@ -99,7 +94,6 @@ INGILIZCE: dict[str, str] = {
         "Tip: you can also select a folder in Explorer and use Alt → \"Make target\".",
     "(bulunamadı)": "(not found)",
     "Hedef klasör": "Target folder",
-    "Hedef": "Target",
     "Bu klasör zaten listede.": "This folder is already in the list.",
     "Menüde görünecek ad:": "Name shown in the menu:",
 
@@ -344,4 +338,128 @@ INGILIZCE: dict[str, str] = {
     "12 kare": "12 frames",
     "12 kare çıkar": "Extract 12 frames",
     "Sesi kaldır": "Mute",
+    # Programlar / klasörler kısayolları ve ffmpeg kurulumu
+    "Alt+Ctrl klasörleri açsın":
+        "Alt+Ctrl opens folders",
+    "Alt+Ctrl'ye kısa basınca bu klasörler dairesel menüde açılır.":
+        "A short press of Alt+Ctrl shows these folders in the pie menu.",
+    "Alt+Shift programları açsın":
+        "Alt+Shift opens programs",
+    "Alt+Shift'e kısa basınca bu programlar dairesel menüde açılır.":
+        "A short press of Alt+Shift shows these programs in the pie menu.",
+    "Açık klasörü\nlisteden çıkar":
+        "Remove the open\nfolder from the list",
+    "Bu dosya zaten listede.":
+        "This file is already in the list.",
+    "Bu pencerede aç":
+        "Open in this window",
+    "Bulunamadı:":
+        "Not found:",
+    "Ctrl: yeni pencere":
+        "Ctrl: new window",
+    "Ctrl: yönetici olarak":
+        "Ctrl: as administrator",
+    "Diğer":
+        "More",
+    "Diğer kayıtlar":
+        "More items",
+    "Ekle:":
+        "Add:",
+    "Eklenecek programlar":
+        "Programs to add",
+    "Fırıldak {surum} · Alt: dosya/link menüsü · Alt+Shift: programlar · Alt+Ctrl: klasörler":
+        "Fırıldak {surum} · Alt: file/link menu · Alt+Shift: programs · Alt+Ctrl: folders",
+    "Genel":
+        "General",
+    "Gezgin'de aç":
+        "Open in Explorer",
+    "Gönder hedefleri":
+        "Send targets",
+    "Klasör bulunamadı:":
+        "Folder not found:",
+    "Klasör seç":
+        "Choose a folder",
+    "Klasörler":
+        "Folders",
+    "Klasörler (Alt+Ctrl)":
+        "Folders (Alt+Ctrl)",
+    "Kur":
+        "Install",
+    "Programlar (Alt+Shift)":
+        "Programs (Alt+Shift)",
+    "Programlar ve kısayollar":
+        "Programs and shortcuts",
+    "Ses/video dönüştürmek için ffmpeg gerekli ve bulunamadı.":
+        "ffmpeg is needed to convert audio/video and was not found.",
+    "Seçili dosyaları\nprogramlara ekle":
+        "Add selected files\nto programs",
+    "Sil, yeniden adlandır,\nsırala":
+        "Delete, rename,\nreorder",
+    "Sık kullanılanlara\nekle":
+        "Add to\nfavorites",
+    "Sık kullanılanlara eklenecek klasör":
+        "Folder to add to favorites",
+    "Toplu seçip Alt → Gönder ile bu klasörlere taşıyın ya da kopyalayın.":
+        "Select files and use Alt → Send to move or copy them to these folders.",
+    "Tüm dosyalar":
+        "All files",
+    "Windows'ta klavye dili Alt+Shift ile değişiyorsa bu kısayol onun yerine geçer.":
+        "If Alt+Shift switches the keyboard language in Windows, this shortcut takes its place.",
+    "Yeni pencerede aç":
+        "Open in new window",
+    "Yönetici olarak aç":
+        "Run as administrator",
+    "ffmpeg bulunamadı. Ayarlardan ffmpeg.exe yolunu belirtin veya PATH'e ekleyin ya da Ayarlar → ffmpeg → Kur deyin.":
+        "ffmpeg not found. Set the ffmpeg.exe path in Settings, add it to PATH, or use Settings → ffmpeg → Install.",
+    "ffmpeg hazır:":
+        "ffmpeg is ready:",
+    "ffmpeg kur":
+        "Install ffmpeg",
+    "ffmpeg kurulamadı.":
+        "ffmpeg could not be installed.",
+    "ffmpeg'i winget ile kurar (yönetici izni gerekmez).":
+        "Installs ffmpeg with winget (no admin rights needed).",
+    "winget bulunamadı. ffmpeg'i https://www.gyan.dev/ffmpeg/builds/ adresinden indirip Ayarlar'dan ffmpeg.exe yolunu seçin.":
+        "winget not found. Download ffmpeg from https://www.gyan.dev/ffmpeg/builds/ and choose the ffmpeg.exe path in Settings.",
+    "winget bulunamadı. İndirme sayfası açılsın mı? İndirdikten sonra Ayarlar'dan ffmpeg.exe yolunu seçin.":
+        "winget not found. Open the download page? After downloading, choose the ffmpeg.exe path in Settings.",
+    "winget ile kuruluyor…":
+        "Installing with winget…",
+    "winget ile şimdi kurulsun mu? (yaklaşık 100 MB, yönetici izni gerekmez)":
+        "Install it now with winget? (about 100 MB, no admin rights needed)",
+    "{sayi} klasör":
+        "{sayi} folders",
+    "{sayi} program eklendi.":
+        "{sayi} programs added.",
+    "Çıkarıldı:":
+        "Removed:",
+    # Başlat menüsünden seçme ve Gezgin sağ tık menüsü
+    "\"Ekle…\" Başlat menüsündeki uygulamaları arayarak seçtirir. Gezgin'den buraya sürükleyip bırakabilir, dosyaya sağ tıklayıp \"Fırıldak programlarına ekle\" diyebilir ya da dosyaları seçip Alt+Shift → Ekle diyebilirsiniz. Menüde Ctrl+tıklama yönetici olarak açar.":
+        "\"Add…\" lets you search the apps in the Start menu. You can also drag files here from Explorer, right-click a file and choose \"Add to Fırıldak programs\", or select files and use Alt+Shift → Add. In the menu, Ctrl+click runs as administrator.",
+    "Ara… (örn. photoshop)":
+        "Search… (e.g. photoshop)",
+    "Başlat menüsündeki uygulamalar. Ctrl ile birden çok seçebilirsiniz.":
+        "Apps in the Start menu. Hold Ctrl to select several.",
+    "Başlat menüsünden\nya da dosyadan seç":
+        "Pick from Start menu\nor a file",
+    "Bu klasörü Fırıldak'a ekle (Alt+Ctrl)":
+        "Add this folder to Fırıldak (Alt+Ctrl)",
+    "Dosyadan…":
+        "From file…",
+    "Ekle":
+        "Add",
+    "Fırıldak klasörlerine ekle (Alt+Ctrl)":
+        "Add to Fırıldak folders (Alt+Ctrl)",
+    "Fırıldak programlarına ekle (Alt+Shift)":
+        "Add to Fırıldak programs (Alt+Shift)",
+    "Fırıldak'a eklendi":
+        "Added to Fırıldak",
+    "Gezgin açıkken seçilen klasör aynı pencerede açılır (Ctrl+tıklama: yeni pencere). Eklemek için klasöre sağ tıklayıp \"Fırıldak klasörlerine ekle\" deyin, Gezgin'de Alt+Ctrl → Ekle deyin ya da klasörü buraya sürükleyin.":
+        "When Explorer is in front, the chosen folder opens in that window (Ctrl+click: new window). To add a folder, right-click it and choose \"Add to Fırıldak folders\", use Alt+Ctrl → Add in Explorer, or drag it here.",
+    "Gezgin sağ tık menüsünde \"Fırıldak'a ekle\"":
+        "\"Add to Fırıldak\" in the Explorer right-click menu",
+    "Program ekle":
+        "Add programs",
+    "Windows 11'de \"Daha fazla seçenek göster\" (Shift+sağ tık) menüsünde görünür.":
+        "On Windows 11 it appears under \"Show more options\" (Shift+right-click).",
 }

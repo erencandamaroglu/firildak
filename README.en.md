@@ -8,6 +8,12 @@
 
 Fırıldak runs in the background on Windows. Select a file or copy a link, **tap the left Alt key once**, and a radial menu opens right at your cursor.
 
+| Shortcut | Menu |
+|---|---|
+| **Alt** | Actions for the selected file, or for the link/text on the clipboard |
+| **Alt+Shift** | Your favorite programs |
+| **Alt+Ctrl** | Your favorite folders |
+
 The interface is available in English and Turkish (chosen from the Windows language on first start, changeable in Settings).
 
 | | |
@@ -28,7 +34,19 @@ The interface is available in English and Turkish (chosen from the Windows langu
 
 Results are written next to the source file. If a file with the same name exists, the result becomes `name (1).ext`; nothing is ever overwritten. Downloads go to `Downloads\Firildak`.
 
-## Installation
+## Portable version (no installation)
+No Python needed.
+
+1. Download `Firildak-<version>-portable-win64.zip` from the [Releases](https://github.com/erencandamaroglu/firildak/releases/latest) page.
+2. Extract it to a writable folder (for example `Documents\Firildak` or a USB stick).
+3. Run `Firildak\Firildak.exe`.
+
+- Settings and the log are kept in the `veri\` folder next to the exe, so they move with the folder. Delete `portable.txt` to use `%APPDATA%\Firildak` instead.
+- Start with Windows and the Explorer right-click commands record where the exe is. If you move the folder, open the program once from its new location.
+- ffmpeg is not included. When an MP3/M4A download needs it, the program offers to install it with winget.
+- Windows SmartScreen may warn about an unrecognized app because the exe is not signed: choose **More info → Run anyway**.
+
+## Installing from source
 1. Install [Python 3.10+](https://www.python.org/downloads/) (tick "Add python.exe to PATH").
 2. Download this repository (`git clone https://github.com/erencandamaroglu/firildak.git` or **Code → Download ZIP**).
 3. Double-click **`kurulum.bat`** (Turkish for "setup").
@@ -57,6 +75,24 @@ To turn off autostart: tray icon → Settings → "Start with Windows".
 
 Moving on the same drive is instant; otherwise files are copied with a progress bar and can be cancelled. If the target already has a file with the same name, it is saved as `name (1)`; nothing is overwritten.
 
+## Programs (Alt+Shift) and folders (Alt+Ctrl)
+Press the keys together briefly and let go; the menu opens at your cursor.
+
+| | |
+|---|---|
+| ![Alt+Shift: programs](docs/ekran/en_menu_programlar.png) | ![Alt+Ctrl: folders](docs/ekran/en_menu_klasorler.png) |
+
+- **Programs:** click to open, **Ctrl+click to run as administrator**. You can add programs, shortcuts (`.lnk`) or any file.
+- **Folders:** if Explorer is in front, the folder opens **in that same window** (Ctrl+click: new window). Otherwise a new window opens.
+- **Adding programs:** Alt+Shift → **Add…** opens every app in the Start menu (Store apps included) in a searchable list; type "photoshop", for example, and pick it.
+- **Explorer right-click:** right-click a program or shortcut and choose **Add to Fırıldak programs**, or right-click a folder (or the empty area inside one) and choose **Add to Fırıldak folders**. On Windows 11 these are under **Show more options** (Shift+right-click opens it directly). You can turn this off in Settings → General, which removes it from the registry.
+- Windows does not let apps add items to the right-click menu in Start menu search. Use **Open file location** there: the shortcut is selected in Explorer, then right-click → Add to Fırıldak, or Alt+Shift → Add.
+- You can also select files or a folder in Explorer and choose **Add** in the menu. With nothing selected, Alt+Ctrl → Add adds the folder that is open. You can also drag items onto Settings → **Programs** / **Folders**, where you can reorder and rename them.
+- With more than 12 entries, the rest go into a **More** slice.
+- If Alt+Shift switches your keyboard language in Windows, this shortcut takes its place. You can turn Alt+Shift or Alt+Ctrl off in Settings → General.
+
+![Settings: Programs tab](docs/ekran/en_ayarlar_programlar.png)
+
 ## Crop / custom size
 In the image menu, **Edit → Crop / Size…** opens a crop window: preset ratios (1:1, 16:9, 9:16…), rotation, output size and format. With several images selected, the same crop and scale can be applied to all of them. The original file is not changed.
 
@@ -70,7 +106,7 @@ Double-click the tray icon or right-click → **Settings…**. Change **Interfac
 ## Using the menu
 - Hover over a slice to open its submenu (outer ring); click to run the action.
 - Keys `1`–`9` pick a slice, `Esc` closes, `Backspace` or a right-click closes the submenu.
-- Combinations such as Alt+Tab, Alt+F4 and AltGr (`@`, `€`) work as usual. Only a short tap of the left Alt key on its own opens the menu.
+- Combinations such as Alt+Tab, Alt+F4, Ctrl+Alt+Del and AltGr (`@`, `€`) work as usual. The menus open only on a short tap of the left Alt key alone (or together with Shift/Ctrl), released **without pressing any other key**.
 - The menu does not open in full-screen apps (games, full-screen video). This can be turned off in Settings.
 
 ## Running manually (for developers)
@@ -79,7 +115,7 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\pythonw main.py      # to close the running instance: main.py --quit
 ```
-ffmpeg is required. It must be on PATH, or choose `ffmpeg.exe` in Settings.
+ffmpeg is needed for audio conversion and MP3 downloads. If it is missing, Fırıldak offers to install it with winget (Settings → ffmpeg → **Install**; no admin rights needed). If you installed it yourself, add it to PATH or choose `ffmpeg.exe` in Settings.
 
 For all YouTube qualities a JavaScript runtime is recommended: `winget install DenoLand.Deno`. It is used automatically when found.
 
@@ -89,6 +125,7 @@ For Instagram and Facebook content that requires signing in, choose the browser 
 ```
 pip install pyinstaller
 python derle.py         # dist\Firildak\Firildak.exe  (ffmpeg included)
+python derle.py --no-ffmpeg --zip   # portable zip: dist\Firildak-<version>-portable-win64.zip
 ```
 
 ## Files
@@ -101,7 +138,7 @@ python derle.py         # dist\Firildak\Firildak.exe  (ffmpeg included)
 ```
 .venv\Scripts\python.exe -m unittest discover -s tests
 ```
-The tests compare the menu tree with a reference (`tests/veri/menu_referans.json`) and check for missing translations, file operations and the windows. They never touch your real settings. If you changed the menu on purpose, refresh the reference with `python tests\menu_dokumu.py`.
+The tests compare the menu tree with a reference (`tests/veri/menu_referans.json`) and check for missing translations, the keyboard hook's shortcut detection (with simulated key events), file operations and the windows. They never touch your real settings. If you changed the menu on purpose, refresh the reference with `python tests\menu_dokumu.py`.
 
 ## License
 [MIT](LICENSE)

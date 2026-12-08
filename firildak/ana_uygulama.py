@@ -7,11 +7,12 @@ import threading
 import time
 from pathlib import Path
 
-from PyQt6.QtCore import QObject, QPoint, QProcess, Qt, pyqtSignal
-from PyQt6.QtGui import QAction, QCursor, QImage
+from PyQt6.QtCore import QObject, QPoint, QProcess, Qt, QTimer, QUrl, pyqtSignal
+from PyQt6.QtGui import QAction, QCursor, QDesktopServices, QImage
 from PyQt6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon
 
-from .araclar import benzersiz_yol, gezginde_goster, yolu_ac
+from . import kabuk_menusu
+from .araclar import benzersiz_yol, ffmpeg_kur, ffmpeg_yolu, gezginde_goster, winget_var_mi, yolu_ac
 from .arayuz.daire_menu import DaireMenu
 from .arayuz.ilerleme import GorevPaneli
 from .arayuz.pencereler import AyarlarPenceresi, QrPenceresi
@@ -19,9 +20,10 @@ from .arayuz.tema import uygulama_simgesi
 from .ayarlar import ayarlar, otomatik_baslatma_acik_mi, otomatik_baslatma_ayarla
 from .baglam import Baglam, kabuk_baglamini_coz, on_plan_penceresi, panodan_doldur, tam_ekran_mi
 from .ceviri import _t
+from .eylemler import kisayollar
 from .eylemler.menu import Eylem, menu_kur, tanimla
 from .isler import BASARISIZ, BITTI, Gorev, GorevYoneticisi
-from .kisayol import AltBasisKancasi
+from .kisayol import ALT, ALT_CTRL, ALT_SHIFT, AltBasisKancasi
 from .sistem import on_plani_geri_ver, one_getir
 
 log = logging.getLogger(__name__)
@@ -30,8 +32,8 @@ log = logging.getLogger(__name__)
 class _Kopru(QObject):
     """Kanca/işçi iş parçacıklarından ana iş parçacığına sinyal taşır."""
 
-    basildi = pyqtSignal(int)
-    baglam_hazir = pyqtSignal(object, object)  # Baglam, QPoint
+    basildi = pyqtSignal(str, int)  # kısayol türü (kisayol.ALT...), ön plan penceresi
+    baglam_hazir = pyqtSignal(str, object, object)  # tür, Baglam, QPoint
 
 
 class FirildakUygulamasi(QObject):
@@ -55,12 +57,19 @@ class FirildakUygulamasi(QObject):
         self.gorevler.gorev_bitti.connect(self._gorev_bitti)
 
         self._tepsiyi_kur()
+        self._ffmpeg_soruldu = False
         self.kanca = AltBasisKancasi(
-            basilinca=lambda: self.kopru.basildi.emit(int(on_plan_penceresi())),
+            basilinca=lambda tur: self.kopru.basildi.emit(tur, int(on_plan_penceresi())),
             en_uzun_ms=lambda: int(ayarlar.al("alt_tap_max_ms", 400)),
             islensin_mi=self._islensin_mi,
         )
         self.kanca.baslat()
+
+        # Gezgin sağ tık → "Fırıldak'a ekle"
+        self._eklenecekler: list[str] = []
+        self._ekleme_zamanlayici = QTimer(self, singleShot=True, interval=600)
+        self._ekleme_zamanlayici.timeout.connect(self._eklemeleri_isle)
+        kabuk_menusu.guncelle(bool(ayarlar.al("explorer_menu", True)))
 
         if ayarlar.al("first_run", True):
             ayarlar.ata("first_run", False)
@@ -84,7 +93,9 @@ class FirildakUygulamasi(QObject):
         self.etkin_eylemi.setChecked(bool(ayarlar.al("enabled")))
         self.etkin_eylemi.toggled.connect(lambda acik: ayarlar.ata("enabled", acik))
         menu.addAction(self.etkin_eylemi)
-        menu.addAction(_t("Menüyü göster"), lambda: self.kopru.basildi.emit(0))
+        menu.addAction(_t("Menüyü göster"), lambda: self.kopru.basildi.emit(ALT, 0))
+        menu.addAction(_t("Programlar (Alt+Shift)"), lambda: self.kopru.basildi.emit(ALT_SHIFT, 0))
+        menu.addAction(_t("Klasörler (Alt+Ctrl)"), lambda: self.kopru.basildi.emit(ALT_CTRL, 0))
         menu.addAction(_t("İşler"), self.gorevleri_goster)
         menu.addAction(_t("İndirilenler klasörü"), self._indirilenleri_ac)
         menu.addAction(_t("Ayarlar…"), self.ayarlari_ac)
@@ -107,9 +118,13 @@ class FirildakUygulamasi(QObject):
             gezginde_goster(self._son_cikti)
 
     # ------------------------------------------------------------ kanca → menü
-    def _islensin_mi(self) -> bool:
+    def _islensin_mi(self, tur: str = ALT) -> bool:
         """Kanca iş parçacığında çağrılır, hızlı olmalı."""
         if not ayarlar.al("enabled", True):
+            return False
+        if tur == ALT_SHIFT and not ayarlar.al("programs_hotkey", True):
+            return False
+        if tur == ALT_CTRL and not ayarlar.al("folders_hotkey", True):
             return False
         if self.menu.isVisible():
             return True
@@ -117,7 +132,7 @@ class FirildakUygulamasi(QObject):
             return False
         return True
 
-    def _basildi(self, pencere: int) -> None:
+    def _basildi(self, tur: str, pencere: int) -> None:
         if self.menu.isVisible():
             self.menu.kapat()
             return
@@ -130,25 +145,30 @@ class FirildakUygulamasi(QObject):
             baglam = Baglam(pencere=pencere)
             try:
                 if pencere:
-                    baglam = kabuk_baglamini_coz(pencere)
+                    baglam = kabuk_baglamini_coz(pencere, klasor_de=tur == ALT_CTRL)
             except Exception:  # noqa: BLE001
                 log.exception("Bağlam çözülemedi")
-            self.kopru.baglam_hazir.emit(baglam, konum)
+            self.kopru.baglam_hazir.emit(tur, baglam, konum)
 
         threading.Thread(target=coz, name="BaglamCozucu", daemon=True).start()
 
-    def _baglam_hazir(self, baglam: Baglam, konum: QPoint) -> None:
+    def _baglam_hazir(self, tur: str, baglam: Baglam, konum: QPoint) -> None:
         self._cozuluyor = False
         try:
-            baglam = panodan_doldur(baglam)
-            ogeler = menu_kur(baglam, self)
+            if tur == ALT_SHIFT:
+                ogeler, baslik = kisayollar.program_menusu(baglam, self), _t("Programlar")
+            elif tur == ALT_CTRL:
+                ogeler, baslik = kisayollar.klasor_menusu(baglam, self), _t("Klasörler")
+            else:
+                baglam = panodan_doldur(baglam)
+                ogeler, baslik = menu_kur(baglam, self), tanimla(baglam)
         except Exception:  # noqa: BLE001
             log.exception("Menü oluşturulamadı")
             return
-        log.info("Bağlam: %s (%s) %s", baglam.tur, baglam.kaynak,
+        log.info("Menü %s · bağlam: %s (%s) %s", tur, baglam.tur, baglam.kaynak,
                  [str(d) for d in baglam.dosyalar][:5] or baglam.baglanti)
         self.baglam = baglam
-        self.menu.ac(ogeler, tanimla(baglam), konum)
+        self.menu.ac(ogeler, baslik, konum)
 
     def _odagi_geri_ver(self) -> None:
         if self.baglam and self.baglam.pencere:
@@ -183,6 +203,30 @@ class FirildakUygulamasi(QObject):
                                   "paths": [str(y) for y in (sonuc.yollar if sonuc else [])][:5]})
         elif gorev.durum == BASARISIZ:
             self.bildir("✕ " + gorev.baslik, gorev.hata[:250])
+            if "ffmpeg" in gorev.hata.lower() and not ffmpeg_yolu() and not self._ffmpeg_soruldu:
+                self._ffmpeg_soruldu = True  # oturumda bir kez sor
+                self.ffmpeg_kur(sor=True)
+
+    def ffmpeg_kur(self, sor: bool = False) -> None:
+        """ffmpeg'i winget ile arka planda kurar; winget yoksa indirme sayfasını açar."""
+        if not winget_var_mi():
+            cevap = QMessageBox.question(
+                None, _t("Fırıldak"),
+                _t("Ses/video dönüştürmek için ffmpeg gerekli ve bulunamadı.") + "\n\n"
+                + _t("winget bulunamadı. İndirme sayfası açılsın mı? İndirdikten sonra Ayarlar'dan ffmpeg.exe "
+                     "yolunu seçin."))
+            if cevap == QMessageBox.StandardButton.Yes:
+                QDesktopServices.openUrl(QUrl("https://www.gyan.dev/ffmpeg/builds/"))
+            return
+        if sor:
+            cevap = QMessageBox.question(
+                None, _t("Fırıldak"),
+                _t("Ses/video dönüştürmek için ffmpeg gerekli ve bulunamadı.") + "\n\n"
+                + _t("winget ile şimdi kurulsun mu? (yaklaşık 100 MB, yönetici izni gerekmez)"))
+            if cevap != QMessageBox.StandardButton.Yes:
+                return
+        self.gorevler.baslat(_t("ffmpeg kur"), ffmpeg_kur)
+        self.gorevleri_goster()
 
     # ------------------------------------------------------------ Hizmetler (eylemler/menu.py)
     def bildir(self, baslik: str, mesaj: str) -> None:
@@ -203,12 +247,17 @@ class FirildakUygulamasi(QObject):
         pencere.raise_()
         pencere.activateWindow()
 
-    def ayarlari_ac(self) -> None:
+    def ayarlari_ac(self, sekme: str = "") -> None:
+        """sekme: genel | hedefler | programlar | klasorler"""
         if self._ayarlar_penceresi and self._ayarlar_penceresi.isVisible():
+            if sekme:
+                self._ayarlar_penceresi.sekme_ac(sekme)
             self._ayarlar_penceresi.raise_()
             self._ayarlar_penceresi.activateWindow()
             return
-        self._ayarlar_penceresi = AyarlarPenceresi()
+        self._ayarlar_penceresi = AyarlarPenceresi(ffmpeg_kurucu=self.ffmpeg_kur)
+        if sekme:
+            self._ayarlar_penceresi.sekme_ac(sekme)
         self._ayarlar_penceresi.accepted.connect(self._ayarlar_kaydedildi)
         self._ayarlar_penceresi.show()
         self._ayarlar_penceresi.raise_()
@@ -216,6 +265,7 @@ class FirildakUygulamasi(QObject):
 
     def _ayarlar_kaydedildi(self) -> None:
         self.etkin_eylemi.setChecked(bool(ayarlar.al("enabled")))
+        kabuk_menusu.guncelle(bool(ayarlar.al("explorer_menu", True)))
         if self._ayarlar_penceresi and self._ayarlar_penceresi.dil_degisti:
             self.yeniden_baslat()
 
@@ -239,6 +289,43 @@ class FirildakUygulamasi(QObject):
             return None
         ayarlar.ata("last_browse_dir", klasor)
         return Path(klasor)
+
+    def program_sec(self) -> list[tuple[str, str]]:
+        """Başlat menüsünden ya da dosyadan program seçtirir: [(ad, yol)]."""
+        from .arayuz.program_secici import ProgramSecici
+
+        pencere = ProgramSecici()
+        pencere.show()
+        one_getir(int(pencere.winId()))
+        return pencere.secilenler if pencere.exec() else []
+
+    # ------------------------------------------------------------ sağ tık menüsünden ekleme
+    def kabuktan_ekle(self, yol: str) -> None:
+        """`main.py --ekle <yol>` (Gezgin sağ tık). Çoklu seçimde her öğe ayrı gelir: kısa süre biriktirilir."""
+        self._eklenecekler.append(yol)
+        self._ekleme_zamanlayici.start()
+
+    def _eklemeleri_isle(self) -> None:
+        yollar, self._eklenecekler = self._eklenecekler, []
+        eklenen = {kisayollar.PROGRAMLAR: [], kisayollar.KLASORLER: []}
+        zaten = []
+        for metin in yollar:
+            yol = Path(metin.strip().strip('"'))
+            if not yol.exists():
+                continue
+            liste = kisayollar.KLASORLER if yol.is_dir() else kisayollar.PROGRAMLAR
+            ad = kisayollar.program_adi(yol) if liste == kisayollar.PROGRAMLAR else (yol.name or str(yol))
+            (eklenen[liste] if kisayollar.ekle(liste, yol, ad) else zaten).append(ad)
+        satirlar = []
+        if eklenen[kisayollar.PROGRAMLAR]:
+            satirlar.append(_t("Programlar (Alt+Shift)") + ": " + ", ".join(eklenen[kisayollar.PROGRAMLAR][:5]))
+        if eklenen[kisayollar.KLASORLER]:
+            satirlar.append(_t("Klasörler (Alt+Ctrl)") + ": " + ", ".join(eklenen[kisayollar.KLASORLER][:5]))
+        if zaten:
+            satirlar.append(_t("Zaten ekli") + ": " + ", ".join(zaten[:5]))
+        if satirlar:
+            herhangi = any(eklenen.values())
+            self.bildir(_t("Fırıldak'a eklendi") if herhangi else _t("Zaten ekli"), "\n".join(satirlar))
 
     def gorev_baslat(self, baslik: str, islem) -> None:
         self.gorevler.baslat(baslik, islem)

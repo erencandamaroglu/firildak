@@ -47,8 +47,25 @@ def ornek_verileri_hazirla() -> None:
             {"name": "Proje" if DIL == "tr" else "Project", "path": str(ORNEK / "Proje")},
             {"name": "Arşiv 2026" if DIL == "tr" else "Archive 2026", "path": str(ORNEK / "Arsiv")},
         ],
+        # Windows'ta herkeste bulunan programlar (kişisel bilgi yok)
+        "favorite_programs": [
+            {"name": ad_tr if DIL == "tr" else ad_en, "path": rf"C:\Windows\{yol}"}
+            for ad_tr, ad_en, yol in (("Not Defteri", "Notepad", r"System32\notepad.exe"),
+                                      ("Hesap Makinesi", "Calculator", r"System32\calc.exe"),
+                                      ("Komut İstemi", "Command Prompt", r"System32\cmd.exe"),
+                                      ("Görev Yöneticisi", "Task Manager", r"System32\Taskmgr.exe"),
+                                      ("Gezgin", "Explorer", "explorer.exe"))
+        ],
+        "favorite_folders": [
+            {"name": ad, "path": str(ORNEK / klasor)}
+            for ad, klasor in ((("Fotoğraflar" if DIL == "tr" else "Photos"), "Fotograflar"),
+                               (("Proje" if DIL == "tr" else "Project"), "Proje"),
+                               (("Arşiv 2026" if DIL == "tr" else "Archive 2026"), "Arsiv"),
+                               (("İndirilenler" if DIL == "tr" else "Downloads"), "Indirilenler"),
+                               (("Faturalar" if DIL == "tr" else "Invoices"), "Faturalar"))
+        ],
     })
-    for klasor in ("Fotograflar", "Proje", "Arsiv"):
+    for klasor in ("Fotograflar", "Proje", "Arsiv", "Indirilenler", "Faturalar"):
         (ORNEK / klasor).mkdir(exist_ok=True)
     for ad in ("tatil.png", "rapor.pdf", "sunum.pdf", "logo.png"):
         (ORNEK / ad).write_bytes(b"x")
@@ -82,18 +99,20 @@ def arka_plan(boyut: int) -> QPixmap:
     return zemin
 
 
-def menu_goruntusu(baglam, acik: int, uzerinde_alt: int, ad: str, ctrl: bool = False) -> None:
-    from firildak.arayuz.daire_menu import HALKA2, R2_DIS, DaireMenu
+def menu_goruntusu(baglam, acik: int | None, uzerinde_alt: int, ad: str, ctrl: bool = False,
+                   ogeler=None, baslik: str = "") -> None:
+    """acik=None: alt halka kapalı, uzerinde_alt ana halkadaki vurgulu dilim olur."""
+    from firildak.arayuz.daire_menu import HALKA1, HALKA2, R1_DIS, R2_DIS, DaireMenu
     from firildak.eylemler.menu import menu_kur, tanimla
 
-    boyut = 2 * R2_DIS + 40
+    boyut = 2 * (R2_DIS if acik is not None else R1_DIS) + 40
     menu = DaireMenu()
-    menu.ogeler = menu_kur(baglam, SahteHizmetler())
-    menu.baslik = tanimla(baglam)
+    menu.ogeler = ogeler if ogeler is not None else menu_kur(baglam, SahteHizmetler())
+    menu.baslik = baslik or tanimla(baglam)
     menu.resize(boyut, boyut)
     menu.merkez = QPointF(boyut / 2, boyut / 2)
     menu.acik_dilim = acik
-    menu.uzerinde = (HALKA2, uzerinde_alt)
+    menu.uzerinde = (HALKA2, uzerinde_alt) if acik is not None else (HALKA1, uzerinde_alt)
     menu._acilis = menu._alt_acilis = 1.0
     if ctrl:
         menu._ctrl_basili = lambda: True
@@ -125,18 +144,23 @@ def main() -> None:
     menu_goruntusu(Baglam(tur=DOSYALAR, dosyalar=[ORNEK / "rapor.pdf", ORNEK / "sunum.pdf"]), 6, 0,
                    "menu_gonder")
 
-    # Ayarlar
+    # Programlar (Alt+Shift) ve klasörler (Alt+Ctrl)
+    from firildak.eylemler import kisayollar
+
+    menu_goruntusu(None, None, 0, "menu_programlar", baslik=_t("Programlar"),
+                   ogeler=kisayollar.program_menusu(Baglam(), SahteHizmetler()))
+    gezgin = Baglam(pencere=1, kaynak="gezgin", klasor=ORNEK / "Proje")
+    menu_goruntusu(None, None, 2, "menu_klasorler", baslik=_t("Klasörler"),
+                   ogeler=kisayollar.klasor_menusu(gezgin, SahteHizmetler()))
+
+    # Ayarlar: yalnız Genel ve Programlar sekmeleri (hedef/klasör sekmeleri geçici yolları,
+    # yani kullanıcı adını gösterir; program yolları Windows klasöründedir)
     ayar = AyarlarPenceresi()
     ayar.otomatik_baslat.setChecked(True)
-    # Hedef listesi gerçek geçici yolları (kullanıcı adı içerir) göstermesin: uydurma yollar
-    from PyQt6.QtWidgets import QListWidgetItem
-
-    ayar.hedef_listesi.clear()
-    for kayit, sahte_yol in zip(ayarlar.veri["destinations"],
-                                (r"D:\Fotograflar", r"D:\Isler\Proje", r"E:\Arsiv\2026")):
-        ayar.hedef_listesi.addItem(QListWidgetItem(f"{kayit['name']}    —    {sahte_yol}"))
     ayar.adjustSize()
     ayar.grab().save(str(CIKTI / f"{DIL}_ayarlar.png"))
+    ayar.sekme_ac("programlar")
+    ayar.grab().save(str(CIKTI / f"{DIL}_ayarlar_programlar.png"))
 
     # Kırpma penceresi
     duzenleyici = ResimDuzenleyici([ORNEK / "manzara.jpg"], lambda *a: None)

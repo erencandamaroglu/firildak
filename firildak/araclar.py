@@ -30,14 +30,41 @@ def _exe_bul(ad: str) -> str | None:
                 return str(aday)
         elif yol.is_dir() and (yol / f"{ad}.exe").is_file():
             return str(yol / f"{ad}.exe")
-    bulunan = shutil.which(ad)
+    bulunan = shutil.which(ad) or shutil.which(ad, path=_guncel_path())
     if bulunan:
         return bulunan
-    for taban in (uygulama_klasoru() / "bin", Path(sys.executable).parent / "bin"):
+    for taban in _ek_klasorler():
         aday = taban / f"{ad}.exe"
         if aday.is_file():
             return str(aday)
     return None
+
+
+def _guncel_path() -> str:
+    """Kayıt defterindeki güncel PATH: program açıkken kurulan araçlar (winget) da bulunsun."""
+    import winreg
+
+    parcalar = []
+    for kok, anahtar in ((winreg.HKEY_CURRENT_USER, "Environment"),
+                         (winreg.HKEY_LOCAL_MACHINE,
+                          r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment")):
+        try:
+            with winreg.OpenKey(kok, anahtar) as k:
+                parcalar.append(os.path.expandvars(winreg.QueryValueEx(k, "Path")[0]))
+        except OSError:
+            pass
+    return os.pathsep.join(parcalar)
+
+
+def _ek_klasorler() -> list[Path]:
+    """PATH dışında ffmpeg aranacak yerler: program klasörü ve winget kurulumları."""
+    klasorler = [uygulama_klasoru() / "bin", Path(sys.executable).parent / "bin"]
+    winget = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "Microsoft" / "WinGet"
+    klasorler.append(winget / "Links")
+    paketler = winget / "Packages"
+    if paketler.is_dir():
+        klasorler += sorted(paketler.glob("Gyan.FFmpeg*/*/bin"), reverse=True)
+    return klasorler
 
 
 def ffmpeg_yolu() -> str | None:
@@ -51,8 +78,52 @@ def ffprobe_yolu() -> str | None:
 def ffmpeg_gerekli() -> str:
     yol = ffmpeg_yolu()
     if not yol:
-        raise RuntimeError(_t("ffmpeg bulunamadı. Ayarlardan ffmpeg.exe yolunu belirtin veya PATH'e ekleyin."))
+        raise RuntimeError(_t("ffmpeg bulunamadı. Ayarlardan ffmpeg.exe yolunu belirtin veya PATH'e "
+                              "ekleyin ya da Ayarlar → ffmpeg → Kur deyin."))
     return yol
+
+
+def winget_var_mi() -> bool:
+    return shutil.which("winget") is not None
+
+
+def ffmpeg_kur(gorev) -> "GorevSonucu":
+    """ffmpeg'i winget ile kurar (Gyan.FFmpeg, kullanıcı klasörüne; yönetici izni gerekmez)."""
+    import re
+
+    from .isler import GorevSonucu, Iptal
+
+    if not winget_var_mi():
+        raise RuntimeError(_t("winget bulunamadı. ffmpeg'i https://www.gyan.dev/ffmpeg/builds/ adresinden "
+                              "indirip Ayarlar'dan ffmpeg.exe yolunu seçin."))
+    gorev.durum_ata(_t("winget ile kuruluyor…"))
+    surec = surec_ac(["winget", "install", "--id", "Gyan.FFmpeg", "-e", "--silent",
+                      "--accept-source-agreements", "--accept-package-agreements"],
+                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    son_satirlar: list[str] = []
+    tampon = b""
+    while True:
+        parca = surec.stdout.read(256)
+        if not parca:
+            break
+        if gorev.iptal_istendi:
+            surec.kill()
+            raise Iptal()
+        tampon += parca
+        *satirlar, tampon = re.split(rb"[\r\n]+", tampon)
+        for satir in satirlar:
+            metin = satir.decode("utf-8", "replace").strip(" -\\|/")
+            yuzde = re.search(r"(\d+)%", metin)
+            if yuzde:
+                gorev.ilerleme_ata(int(yuzde.group(1)) / 100)
+            elif metin:
+                son_satirlar = (son_satirlar + [metin])[-5:]
+                gorev.durum_ata(metin[:80])
+    surec.wait()
+    yol = ffmpeg_yolu()
+    if not yol:
+        raise RuntimeError(_t("ffmpeg kurulamadı.") + "\n" + "\n".join(son_satirlar))
+    return GorevSonucu(mesaj=_t("ffmpeg hazır:") + f"\n{yol}")
 
 
 def benzersiz_yol(yol: Path) -> Path:
