@@ -107,6 +107,8 @@ def main() -> int:
         logging.info("Zaten çalışıyor, mevcut örneğe haber verildi.")
         return 0
 
+    # GIL daha sık el değiştirsin: arka planda iş (indirme, dönüştürme) varken klavye kancası beklemesin
+    sys.setswitchinterval(0.001)
     from firildak.ana_uygulama import FirildakUygulamasi
     from firildak.ayarlar import eski_surumu_tasi
 

@@ -83,8 +83,17 @@ def ffmpeg_gerekli() -> str:
     return yol
 
 
+def winget_yolu() -> str | None:
+    """winget.exe: PATH'te yoksa (WindowsApps PATH'e eklenmemiş oturumlar) bilinen yerinde aranır."""
+    bulunan = shutil.which("winget")
+    if bulunan:
+        return bulunan
+    aday = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "Microsoft" / "WindowsApps" / "winget.exe"
+    return str(aday) if aday.exists() else None
+
+
 def winget_var_mi() -> bool:
-    return shutil.which("winget") is not None
+    return winget_yolu() is not None
 
 
 def ffmpeg_kur(gorev) -> "GorevSonucu":
@@ -97,7 +106,7 @@ def ffmpeg_kur(gorev) -> "GorevSonucu":
         raise RuntimeError(_t("winget bulunamadı. ffmpeg'i https://www.gyan.dev/ffmpeg/builds/ adresinden "
                               "indirip Ayarlar'dan ffmpeg.exe yolunu seçin."))
     gorev.durum_ata(_t("winget ile kuruluyor…"))
-    surec = surec_ac(["winget", "install", "--id", "Gyan.FFmpeg", "-e", "--silent",
+    surec = surec_ac([winget_yolu(), "install", "--id", "Gyan.FFmpeg", "-e", "--silent",
                       "--accept-source-agreements", "--accept-package-agreements"],
                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     son_satirlar: list[str] = []

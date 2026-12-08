@@ -43,7 +43,7 @@ No Python needed.
 
 - Settings and the log are kept in the `veri\` folder next to the exe, so they move with the folder. Delete `portable.txt` to use `%APPDATA%\Firildak` instead.
 - Start with Windows and the Explorer right-click commands record where the exe is. If you move the folder, open the program once from its new location.
-- ffmpeg is not included. When an MP3/M4A download needs it, the program offers to install it with winget.
+- ffmpeg and ffprobe are included (`bin\`, the gyan.dev essentials build, GPL; license in `bin\FFMPEG-LICENSE.txt`). You don't need to install them.
 - Windows SmartScreen may warn about an unrecognized app because the exe is not signed: choose **More info → Run anyway**.
 
 ## Installing from source
@@ -125,7 +125,8 @@ For Instagram and Facebook content that requires signing in, choose the browser 
 ```
 pip install pyinstaller
 python derle.py         # dist\Firildak\Firildak.exe  (ffmpeg included)
-python derle.py --no-ffmpeg --zip   # portable zip: dist\Firildak-<version>-portable-win64.zip
+python derle.py --ffmpeg <ffmpeg bin folder> --zip   # portable zip: dist\Firildak-<version>-portable-win64.zip
+python derle.py --no-ffmpeg --zip                     # smaller zip without ffmpeg
 ```
 
 ## Files

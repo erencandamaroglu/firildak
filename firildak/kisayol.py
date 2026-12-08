@@ -24,6 +24,9 @@ kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 WH_KEYBOARD_LL = 13
 WH_MOUSE_LL = 14
 WM_QUIT = 0x0012
+WM_USER = 0x0400
+WM_FARE_KANCASI_KUR = WM_USER + 1  # kendi iş parçacığı mesajlarımız
+WM_FARE_KANCASI_KALDIR = WM_USER + 2
 WM_KEYDOWN = 0x0100
 WM_KEYUP = 0x0101
 WM_SYSKEYDOWN = 0x0104
@@ -180,6 +183,7 @@ class AltBasisKancasi:
         self._is_parcacigi_kimligi = 0
         self._klavye_kancasi = None
         self._fare_kancasi = None
+        self._modul = None
         # bir basış hareketinin durumu (ilk kısayol tuşu basılınca başlar, hepsi bırakılınca biter)
         self._basili: set[int] = set()  # şu an basılı izlenen tuşlar (vk)
         self._kombinasyon: set[str] = set()  # hareket boyunca basılan tuş adları
@@ -211,9 +215,8 @@ class AltBasisKancasi:
 
     def _calistir(self) -> None:
         self._is_parcacigi_kimligi = kernel32.GetCurrentThreadId()
-        modul = kernel32.GetModuleHandleW(None)
-        self._klavye_kancasi = user32.SetWindowsHookExW(WH_KEYBOARD_LL, self._klavye_islevi, modul, 0)
-        self._fare_kancasi = user32.SetWindowsHookExW(WH_MOUSE_LL, self._fare_islevi, modul, 0)
+        self._modul = kernel32.GetModuleHandleW(None)
+        self._klavye_kancasi = user32.SetWindowsHookExW(WH_KEYBOARD_LL, self._klavye_islevi, self._modul, 0)
         if not self._klavye_kancasi:
             log.error("Klavye kancası kurulamadı: %s", ctypes.get_last_error())
         else:
@@ -221,14 +224,34 @@ class AltBasisKancasi:
         self._hazir.set()
         mesaj = wt.MSG()
         while user32.GetMessageW(ctypes.byref(mesaj), None, 0, 0) > 0:
-            user32.TranslateMessage(ctypes.byref(mesaj))
-            user32.DispatchMessageW(ctypes.byref(mesaj))
+            if not mesaj.hWnd and mesaj.message == WM_FARE_KANCASI_KUR:
+                self._fare_kancasini_kur()
+            elif not mesaj.hWnd and mesaj.message == WM_FARE_KANCASI_KALDIR:
+                self._fare_kancasini_kaldir()
+            else:
+                user32.TranslateMessage(ctypes.byref(mesaj))
+                user32.DispatchMessageW(ctypes.byref(mesaj))
         if self._klavye_kancasi:
             user32.UnhookWindowsHookEx(self._klavye_kancasi)
+        self._fare_kancasini_kaldir()
+        self._klavye_kancasi = None
+        log.info("Kanca kaldırıldı")
+
+    # Fare kancası yalnız kısayol tuşu basılıyken kurulu: her fare hareketi Python'a uğrayıp
+    # GIL beklemesin (program meşgulken tüm sistemde fare takılmasın).
+    def _fare_kancasini_kur(self) -> None:
+        if self._basili and not self._fare_kancasi:
+            self._fare_kancasi = user32.SetWindowsHookExW(WH_MOUSE_LL, self._fare_islevi, self._modul, 0)
+
+    def _fare_kancasini_kaldir(self) -> None:
         if self._fare_kancasi:
             user32.UnhookWindowsHookEx(self._fare_kancasi)
-        self._klavye_kancasi = self._fare_kancasi = None
-        log.info("Kanca kaldırıldı")
+            self._fare_kancasi = None
+
+    def _fare_kancasi_iste(self, kur: bool) -> None:
+        if self._is_parcacigi_kimligi:
+            user32.PostThreadMessageW(self._is_parcacigi_kimligi,
+                                      WM_FARE_KANCASI_KUR if kur else WM_FARE_KANCASI_KALDIR, 0, 0)
 
     # ------------------------------------------------------------ geri çağrılar
     def _klavye_geri_cagrisi(self, n_code: int, w_param: int, l_param: int) -> int:
@@ -263,6 +286,7 @@ class AltBasisKancasi:
                 # Win ya da bizim görmediğimiz bir değiştirici tuş zaten basılıysa bu başka bir kombinasyondur
                 self._kirli = _basili_mi(VK_LWIN) or _basili_mi(VK_RWIN) or any(
                     _basili_mi(genel) for genel, genel_ad in _GENEL_TUSLAR if genel_ad != ad)
+                self._fare_kancasi_iste(True)
             elif self._birakma_basladi:  # bırakmaya başladıktan sonra yeniden basıldı
                 self._kirli = True
             self._basili.add(vk)
@@ -285,6 +309,7 @@ class AltBasisKancasi:
                 self._kirli = True
         self._basili.discard(vk)
         if not self._basili:  # hareket bitti
+            self._fare_kancasi_iste(False)
             tur, temiz = self._tur, not self._kirli
             self._tur = None
             self._birakma_basladi = False

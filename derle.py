@@ -3,6 +3,7 @@
 Kullanım:  python derle.py              (dist\\Firildak\\Firildak.exe)
            python derle.py --no-ffmpeg  (ffmpeg'i pakete koyma)
            python derle.py --zip        (ayrıca dist\\Firildak-<sürüm>-portable-win64.zip)
+           python derle.py --ffmpeg <bin klasörü> --zip   (belirli ffmpeg derlemesiyle, ör. gyan essentials)
 """
 from __future__ import annotations
 
@@ -52,7 +53,43 @@ def gereksizleri_sil(dagitim: Path) -> None:
     print(f"gereksiz dosyalar silindi: {toplam / 1e6:.1f} MB")
 
 
-def derle(ffmpeg_dahil: bool) -> None:
+FFMPEG_NOTU = """ffmpeg / ffprobe
+Kaynak / Source: {kaynak}
+FFmpeg GPL lisanslidir (bkz. LICENSE). Kaynak kodu / source code: https://ffmpeg.org/download.html
+Bu derleme / this build: https://www.gyan.dev/ffmpeg/builds/
+"""
+
+
+def ffmpeg_kopyala(bin_klasoru: Path, ffmpeg_klasoru: Path | None) -> None:
+    """ffmpeg.exe + ffprobe.exe (+ varsa LICENSE) pakete. Klasör verilmezse bulunan ffmpeg kullanılır.
+
+    Önerilen: gyan.dev "essentials" derlemesi (exe başına ~105 MB; winget'in "full" derlemesi ~220 MB)."""
+    sys.path.insert(0, str(KOK))
+    from firildak.araclar import ffmpeg_yolu, ffprobe_yolu
+
+    if ffmpeg_klasoru:
+        exeler = [ffmpeg_klasoru / "ffmpeg.exe", ffmpeg_klasoru / "ffprobe.exe"]
+    else:
+        exeler = [Path(y) for y in (ffmpeg_yolu(), ffprobe_yolu()) if y]
+    exeler = [y for y in exeler if y.exists()]
+    if len(exeler) < 2:
+        raise SystemExit("ffmpeg.exe / ffprobe.exe bulunamadı (--ffmpeg <klasör> ile verin ya da --no-ffmpeg)")
+    bin_klasoru.mkdir(exist_ok=True)
+    for exe in exeler:  # winget "Links" bağlantı olabilir: gerçek dosya kopyalanır
+        kaynak = exe.resolve()
+        shutil.copy2(kaynak, bin_klasoru / exe.name.lower())
+        print("kopyalandı:", kaynak, f"{kaynak.stat().st_size / 1e6:.0f} MB")
+    kaynak_klasor = exeler[0].resolve().parent
+    for lisans in (kaynak_klasor / "LICENSE", kaynak_klasor.parent / "LICENSE"):
+        if lisans.exists():
+            shutil.copy2(lisans, bin_klasoru / "FFMPEG-LICENSE.txt")
+            break
+    surum = subprocess.run([str(bin_klasoru / "ffmpeg.exe"), "-hide_banner", "-version"],
+                           capture_output=True, text=True).stdout.splitlines()[:1]
+    (bin_klasoru / "FFMPEG-README.txt").write_text(FFMPEG_NOTU.format(kaynak=" ".join(surum)), encoding="utf-8")
+
+
+def derle(ffmpeg_dahil: bool, ffmpeg_klasoru: Path | None = None) -> None:
     komut = [
         sys.executable, "-m", "PyInstaller", "main.py",
         "--name", "Firildak", "--windowed", "--noconfirm", "--clean",
@@ -69,17 +106,7 @@ def derle(ffmpeg_dahil: bool) -> None:
     dagitim = KOK / "dist" / "Firildak"
     gereksizleri_sil(dagitim)
     if ffmpeg_dahil:
-        sys.path.insert(0, str(KOK))
-        from firildak.araclar import ffmpeg_yolu, ffprobe_yolu
-
-        bin_klasoru = dagitim / "bin"
-        bin_klasoru.mkdir(exist_ok=True)
-        for exe in (ffmpeg_yolu(), ffprobe_yolu()):
-            if exe:
-                shutil.copy2(exe, bin_klasoru)
-                print("kopyalandı:", exe)
-            else:
-                print("UYARI: ffmpeg/ffprobe bulunamadı, pakete eklenmedi")
+        ffmpeg_kopyala(dagitim / "bin", ffmpeg_klasoru)
     print("\nHazır:", dagitim / "Firildak.exe")
 
 
@@ -114,6 +141,7 @@ def zip_olustur() -> Path:
 
 if __name__ == "__main__":
     simge_olustur()
-    derle(ffmpeg_dahil="--no-ffmpeg" not in sys.argv)
+    klasor = Path(sys.argv[sys.argv.index("--ffmpeg") + 1]) if "--ffmpeg" in sys.argv else None
+    derle(ffmpeg_dahil="--no-ffmpeg" not in sys.argv, ffmpeg_klasoru=klasor)
     if "--zip" in sys.argv:
         zip_olustur()

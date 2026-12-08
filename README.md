@@ -41,7 +41,7 @@ Python gerekmez.
 
 - Ayarlar ve günlük exe'nin yanındaki `veri\` klasöründe tutulur; klasörü taşıyınca ayarlar da gelir. `portable.txt` dosyasını silerseniz `%APPDATA%\Firildak` kullanılır.
 - Windows açılınca başlatma ve Gezgin sağ tık komutları exe'nin o anki konumunu kaydeder. Klasörü taşıdıysanız programı bir kez yeni yerinden açmanız yeterli.
-- ffmpeg pakette yoktur. MP3/M4A indirirken gerekirse program winget ile kurmayı önerir.
+- ffmpeg ve ffprobe pakete dahildir (`bin\`, gyan.dev essentials derlemesi, GPL; lisansı `bin\FFMPEG-LICENSE.txt`). Ayrıca kurmanız gerekmez.
 - Windows SmartScreen "tanınmayan uygulama" uyarısı verebilir (exe imzalı değil): **Ek bilgi → Yine de çalıştır**.
 
 ## Kaynaktan kurulum
@@ -123,7 +123,8 @@ Instagram ve Facebook'ta giriş gerektiren içerikler için Ayarlar → **Çerez
 ```
 pip install pyinstaller
 python derle.py         # dist\Firildak\Firildak.exe  (ffmpeg dahil)
-python derle.py --no-ffmpeg --zip   # taşınabilir zip: dist\Firildak-<sürüm>-portable-win64.zip
+python derle.py --ffmpeg <ffmpeg bin klasörü> --zip   # taşınabilir zip: dist\Firildak-<sürüm>-portable-win64.zip
+python derle.py --no-ffmpeg --zip                      # ffmpeg'siz, daha küçük zip
 ```
 
 ## Dosyalar

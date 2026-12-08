@@ -39,6 +39,17 @@ class KancaTestleri(unittest.TestCase):
         self.assertEqual(self.tetiklenen, [ALT])
         self.assertEqual(self.maskelenen, [VK_LMENU])
 
+    def test_fare_kancasi_yalniz_tus_basiliyken(self):
+        istekler = []
+        with mock.patch.object(self.kanca, "_fare_kancasi_iste", istekler.append):
+            self.bas(VK_A)  # kısayol tuşu değil: fare kancası istenmez
+            self.bas(VK_LMENU, True)
+            self.bas(VK_LSHIFT, True)  # aynı hareket: ikinci kez istenmez
+            self.birak(VK_LSHIFT, True)
+            self.assertEqual(istekler, [True])
+            self.birak(VK_LMENU, True)
+        self.assertEqual(istekler, [True, False])
+
     def test_alt_shift_once_shift_birakilir(self):
         self.bas(VK_LMENU, True)
         self.bas(VK_LSHIFT, True)

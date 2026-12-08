@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import logging
 import sys
-import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PyQt6.QtCore import QObject, QPoint, QProcess, Qt, QTimer, QUrl, pyqtSignal
@@ -18,7 +18,7 @@ from .arayuz.ilerleme import GorevPaneli
 from .arayuz.pencereler import AyarlarPenceresi, QrPenceresi
 from .arayuz.tema import uygulama_simgesi
 from .ayarlar import ayarlar, otomatik_baslatma_acik_mi, otomatik_baslatma_ayarla
-from .baglam import Baglam, kabuk_baglamini_coz, on_plan_penceresi, panodan_doldur, tam_ekran_mi
+from .baglam import YOK, Baglam, kabuk_baglamini_coz, on_plan_penceresi, panodan_doldur, tam_ekran_mi
 from .ceviri import _t
 from .eylemler import kisayollar
 from .eylemler.menu import Eylem, menu_kur, tanimla
@@ -27,6 +27,13 @@ from .kisayol import ALT, ALT_CTRL, ALT_SHIFT, AltBasisKancasi
 from .sistem import on_plani_geri_ver, one_getir
 
 log = logging.getLogger(__name__)
+
+
+def _com_baslat() -> None:
+    """Bağlam çözücü iş parçacığında COM'u bir kez açar; iş parçacığı yaşadıkça açık kalır."""
+    import pythoncom
+
+    pythoncom.CoInitialize()
 
 
 class _Kopru(QObject):
@@ -58,6 +65,10 @@ class FirildakUygulamasi(QObject):
 
         self._tepsiyi_kur()
         self._ffmpeg_soruldu = False
+        # Bağlam çözücü: tek, kalıcı iş parçacığı; COM bir kez açılır (her Alt'ta yeniden kurulmaz)
+        self._cozucu = ThreadPoolExecutor(max_workers=1, thread_name_prefix="BaglamCozucu",
+                                          initializer=_com_baslat)
+        self._isit()  # kanca kurulmadan önce: ilk Alt'ta yükleme yüzünden sistem takılmasın
         self.kanca = AltBasisKancasi(
             basilinca=lambda tur: self.kopru.basildi.emit(tur, int(on_plan_penceresi())),
             en_uzun_ms=lambda: int(ayarlar.al("alt_tap_max_ms", 400)),
@@ -117,6 +128,25 @@ class FirildakUygulamasi(QObject):
         if self._son_cikti and self._son_cikti.exists():
             gezginde_goster(self._son_cikti)
 
+    def _isit(self) -> None:
+        """Menünün ilk açılışta yüklediği modülleri (PyMuPDF, Pillow, eylemler...), Gezgin COM'unu ve
+        menü çizimini (emoji yazı tipi) önceden hazırlar. Kanca kurulmadan yapılır: yükleme sırasında
+        GIL tutulurken klavye kancası beklemez, ilk Alt da hızlı açılır."""
+        baslangic = time.perf_counter()
+        try:
+            bos = Baglam(tur=YOK)
+            ogeler = menu_kur(bos, self) + kisayollar.program_menusu(bos, self) + kisayollar.klasor_menusu(bos, self)
+            self._cozucu.submit(kabuk_baglamini_coz, int(on_plan_penceresi())).result(10)
+            self.menu.ogeler = ogeler[:8]
+            self.menu.merkez = self.menu.rect().center().toPointF()
+            self.menu.grab()
+            self.menu.ogeler = []
+            self.menu.winId()  # yerel pencereyi önceden oluştur (ilk show() hızlı olsun)
+            panodan_doldur(bos)
+        except Exception:  # noqa: BLE001  (ısınma başarısızsa program yine çalışır)
+            log.exception("Isınma yapılamadı")
+        log.info("Isınma: %.0f ms", (time.perf_counter() - baslangic) * 1000)
+
     # ------------------------------------------------------------ kanca → menü
     def _islensin_mi(self, tur: str = ALT) -> bool:
         """Kanca iş parçacığında çağrılır, hızlı olmalı."""
@@ -150,7 +180,7 @@ class FirildakUygulamasi(QObject):
                 log.exception("Bağlam çözülemedi")
             self.kopru.baglam_hazir.emit(tur, baglam, konum)
 
-        threading.Thread(target=coz, name="BaglamCozucu", daemon=True).start()
+        self._cozucu.submit(coz)
 
     def _baglam_hazir(self, tur: str, baglam: Baglam, konum: QPoint) -> None:
         self._cozuluyor = False
